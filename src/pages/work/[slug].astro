@@ -1,0 +1,24 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { PROJECT_TYPES } from '../../config';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('work', ({ data }) => !data.draft);
+  return projects.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<Base title={d.title} description={d.logline}>
+  <article class="container">
+    <h1>{d.title}</h1>
+    <p>{PROJECT_TYPES[d.type]}, {d.year}. {d.role}.</p>
+    <Image src={d.cover} alt={d.coverAlt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1280px, 100vw" />
+    <Content />
+  </article>
+</Base>

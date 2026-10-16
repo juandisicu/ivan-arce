@@ -1,0 +1,24 @@
+# build
+dist/
+.astro/
+.netlify/
+
+# dependencias
+node_modules/
+
+# logs
+npm-debug.log*
+
+# variables de entorno: nunca se suben
+.env*
+!.env.example
+
+# capturas y reportes temporales de Playwright (las de prueba van en docs/capturas/)
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# sistema
+.DS_Store
+Thumbs.db
+.idea/

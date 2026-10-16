@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SITE_NAME } from '../config';
+
+// Obra gruesa: esqueleto. Portada, reel, destacados, about corto y contacto llegan en el paso 2.
+const featured = (await getCollection('work', ({ data }) => data.featured && !data.draft)).sort(
+  (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99),
+);
+---
+
+<Base title={SITE_NAME} description="TODO one-line description of Ivan Arce's work as a film director.">
+  <section class="container">
+    <h1>{SITE_NAME}</h1>
+    <p class="todo">TODO one line about what Ivan makes.</p>
+  </section>
+  <section class="container" aria-labelledby="featured">
+    <h2 id="featured">Selected work</h2>
+    <ul>
+      {
+        featured.map((p) => (
+          <li>
+            <a href={`/work/${p.data.slug}/`}>{p.data.title}</a> ({p.data.year})
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Secretos (plan, sección 6): secretlint sobre los archivos del commit.
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+echo "$files" | tr '\n' '\0' | xargs -0 npx --no-install secretlint --maskSecrets || {
+  echo "secretlint encontró posibles secretos. Commit detenido."
+  exit 1
+}

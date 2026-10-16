@@ -1,0 +1,52 @@
+---
+import { SITE_NAME, SOCIALS } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container foot">
+    <p>&copy; {year} {SITE_NAME}</p>
+    {
+      SOCIALS.length > 0 && (
+        <ul class="socials">
+          {SOCIALS.map((s) => (
+            <li>
+              <a href={s.url} rel="me noopener">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <a href="/contact/">Contact</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--rule) solid var(--line);
+    margin-top: var(--space-9);
+    padding: var(--space-6) 0;
+    color: var(--ink-soft);
+    font-size: var(--text-credit);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .foot p {
+    margin: 0;
+  }
+  .socials {
+    display: flex;
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

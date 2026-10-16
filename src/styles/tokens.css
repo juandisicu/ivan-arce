@@ -1,0 +1,66 @@
+/* Tokens de diseño (documento 3 del plano). Todo color, espacio y tamaño sale de aquí.
+   Night es el tema por defecto; Parchment se activa con data-theme="light". */
+
+:root {
+  /* Paleta Night */
+  --bg: #0f0e0c;
+  --bg-2: #191713;
+  --ink: #ede4d3;
+  --ink-soft: #b9ae9a;
+  --gold: #c9a55c;
+  --on-gold: #0f0e0c;
+  --gold-hover: #b08c45;
+  --line: #3a342a;
+  --ember: #b4532a;
+  color-scheme: dark;
+
+  /* Espacios: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Texto: 14 (solo créditos), 18, 22, 28, 40, 64, 96 */
+  --text-credit: 14px;
+  --text-body: 18px;
+  --text-lg: 22px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+  --text-3xl: 64px;
+  --text-4xl: 96px;
+
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'EB Garamond', Garamond, Georgia, serif;
+
+  --measure: 68ch;
+  --container: 1280px;
+  --radius: 2px;
+  --rule: 1px;
+  --ease: 180ms ease;
+}
+
+:root[data-theme='light'] {
+  /* Paleta Parchment */
+  --bg: #f1e8d6;
+  --bg-2: #e7dbc3;
+  --ink: #1d1912;
+  --ink-soft: #4e4535;
+  --gold: #7a5a1e;
+  --on-gold: #f1e8d6;
+  --gold-hover: #5f4515;
+  --line: #cdbf9f;
+  --ember: #8e3b1a;
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease: 0ms linear;
+  }
+}

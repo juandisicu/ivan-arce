@@ -2,11 +2,10 @@
 // Reproductor con fachada (documento 3): se ve un fotograma con botón y el reproductor
 // solo carga al hacer clic. Sin JavaScript es un enlace a la página del video.
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { videoEmbedUrl, videoPageUrl } from '../lib/format';
 
 interface Props {
-  provider: 'vimeo' | 'youtube';
   id: string;
   title: string;
   poster: ImageMetadata;
@@ -14,15 +13,15 @@ interface Props {
   priority?: boolean;
 }
 
-const { provider, id, title, poster, posterAlt, priority = false } = Astro.props;
-const page = videoPageUrl(provider, id);
-const platform = provider === 'vimeo' ? 'Vimeo' : 'YouTube';
+const { id, title, poster, posterAlt, priority = false } = Astro.props;
+const page = videoPageUrl(id);
 ---
 
-<div class="facade" data-video-facade data-embed={videoEmbedUrl(provider, id)} data-title={title} data-state="idle">
+<div class="facade" data-video-facade data-embed={videoEmbedUrl(id)} data-title={title} data-state="idle">
   <a class="facade-link" href={page} rel="noopener">
-    <Image
+    <Picture
       src={poster}
+      formats={['avif', 'webp']}
       alt={posterAlt}
       widths={[640, 960, 1280, 1920]}
       sizes="(min-width: 1280px) 1280px, 100vw"
@@ -40,7 +39,7 @@ const platform = provider === 'vimeo' ? 'Vimeo' : 'YouTube';
   </a>
   <p class="status" data-status role="status" aria-live="polite"></p>
   <p class="error" data-error hidden>
-    The video couldn't load. <a href={page} rel="noopener">Watch it on {platform}</a>.
+    The video couldn't load. <a href={page} rel="noopener">Watch it on Vimeo</a>.
   </p>
 </div>
 
@@ -76,15 +75,21 @@ const platform = provider === 'vimeo' ? 'Vimeo' : 'YouTube';
   .error {
     z-index: 1;
   }
+  /* El ícono va siempre claro sobre un círculo oscuro: los fotogramas son oscuros en los dos temas (N4). */
   .play {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    color: var(--gold);
+    color: #ede4d3;
   }
-  .facade-link:hover .play {
-    color: var(--ink);
+  .play svg {
+    background: rgba(15, 14, 12, 0.55);
+    border-radius: 50%;
+    transition: background-color var(--ease);
+  }
+  .facade-link:hover .play svg {
+    background: rgba(15, 14, 12, 0.8);
   }
   .status {
     position: absolute;
@@ -92,7 +97,7 @@ const platform = provider === 'vimeo' ? 'Vimeo' : 'YouTube';
     bottom: var(--space-3);
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--ink);
@@ -153,6 +158,8 @@ const platform = provider === 'vimeo' ? 'Vimeo' : 'YouTube';
 
   document.querySelectorAll<HTMLElement>('[data-video-facade]').forEach((facade) => {
     facade.querySelector('.facade-link')!.addEventListener('click', (e) => {
+      // Si el reproductor ya falló, el clic sigue el enlace a Vimeo en vez de quedar muerto (N3).
+      if (facade.dataset.state === 'error') return;
       e.preventDefault();
       start(facade);
     });

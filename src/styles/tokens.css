@@ -11,7 +11,7 @@
   --on-gold: #0f0e0c;
   --gold-hover: #b08c45;
   --line: #3a342a;
-  --ember: #b4532a;
+  --ember: #cc6633;
   color-scheme: dark;
 
   /* Espacios: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 */
@@ -26,7 +26,7 @@
   --space-9: 96px;
   --space-10: 128px;
 
-  /* Texto: 14 (solo créditos), 18, 22, 28, 40, 64, 96 */
+  /* Texto: 14 (solo créditos, número romano y pie), 18, 22, 28, 40, 64, 96 */
   --text-credit: 14px;
   --text-body: 18px;
   --text-lg: 22px;

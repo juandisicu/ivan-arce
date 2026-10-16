@@ -57,6 +57,7 @@ const path = Astro.url.pathname;
   }
   .brand {
     font-size: var(--text-body);
+    white-space: nowrap;
   }
   .menu ul {
     display: flex;
@@ -66,7 +67,7 @@ const path = Astro.url.pathname;
     padding: 0;
   }
   .menu a {
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     transition: color var(--ease);
   }
   .menu a:hover,
@@ -79,7 +80,7 @@ const path = Astro.url.pathname;
     gap: var(--space-6);
   }
   .menu-btn {
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     background: none;
     border: var(--rule) solid var(--line);
     border-radius: var(--radius);
@@ -145,6 +146,17 @@ const path = Astro.url.pathname;
     const open = btn.getAttribute('aria-expanded') !== 'true';
     setOpen(open);
     if (open) menu.querySelector('a')?.focus();
+  });
+
+  // Si el foco sale del menú abierto (Tab o clic afuera), el menú se cierra (N6).
+  const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+  menu.addEventListener('focusout', (e) => {
+    const to = e.relatedTarget as Node | null;
+    if (isOpen() && to && !menu.contains(to) && to !== btn) setOpen(false);
+  });
+  document.addEventListener('click', (e) => {
+    const t = e.target as Node;
+    if (isOpen() && !menu.contains(t) && !btn.contains(t)) setOpen(false);
   });
 
   document.addEventListener('keydown', (e) => {

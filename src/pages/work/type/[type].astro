@@ -4,10 +4,12 @@ import WorkList from '../../../components/WorkList.astro';
 import { PROJECT_TYPES, type ProjectType } from '../../../config';
 import { getProjects } from '../../../lib/work';
 
-export function getStaticPaths() {
-  return (['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[]).map((type) => ({
-    params: { type },
-  }));
+// Solo se generan páginas de tipos que tienen proyectos, para que no haya páginas vacías en el sitemap.
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return (['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[])
+    .filter((type) => projects.some((p) => p.data.type === type))
+    .map((type) => ({ params: { type } }));
 }
 
 const type = Astro.params.type as ProjectType;

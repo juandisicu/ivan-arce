@@ -14,15 +14,15 @@ export function roman(n: number): string {
   return out;
 }
 
-// URL de la página del video en la plataforma (enlace sin JavaScript y mensaje de error F2).
-export function videoPageUrl(provider: 'vimeo' | 'youtube', id: string): string {
-  return provider === 'vimeo' ? `https://vimeo.com/${id}` : `https://www.youtube.com/watch?v=${id}`;
+// Solo Vimeo por ahora (decisión de Juan, 16-10-2026). Si Ivan usa YouTube, agregar aquí
+// youtube-nocookie, en el esquema y en frame-src de netlify.toml.
+
+// Página del video en Vimeo: enlace sin JavaScript y salida del mensaje de error (F2).
+export function videoPageUrl(id: string): string {
+  return `https://vimeo.com/${id}`;
 }
 
-// URL del reproductor: Vimeo con dnt=1 y YouTube sin cookies (TRD sección 2).
-// Si se usa YouTube, agregar https://www.youtube-nocookie.com a frame-src en netlify.toml.
-export function videoEmbedUrl(provider: 'vimeo' | 'youtube', id: string): string {
-  return provider === 'vimeo'
-    ? `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1&title=0&byline=0&portrait=0`
-    : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+// Reproductor de Vimeo con dnt=1 (sin rastreo; TRD sección 2).
+export function videoEmbedUrl(id: string): string {
+  return `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1&title=0&byline=0&portrait=0`;
 }

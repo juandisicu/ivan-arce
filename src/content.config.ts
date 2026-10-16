@@ -18,7 +18,8 @@ const work = defineCollection({
       logline: z.string().min(1).max(160),
       cover: image(),
       coverAlt: alt,
-      video: z.object({ provider: z.enum(['vimeo', 'youtube']), id: z.string().min(1) }).optional(),
+      // Solo Vimeo por ahora (CSP: frame-src player.vimeo.com). El id solo admite letras, números, - y _ (CN-002).
+      video: z.object({ provider: z.literal('vimeo'), id: z.string().regex(/^[A-Za-z0-9_-]+$/) }).optional(),
       runtime: z.string().optional(),
       client: z.string().optional(),
       production: z.string().optional(),

@@ -2,14 +2,14 @@
 // Selector de tema "Night / Parchment" (documento 3). Puede haber varios en la página; todos se sincronizan.
 ---
 
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to Parchment theme" hidden>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Night / Parchment theme, now Night" hidden>
   <span class="theme-active">Night</span> / <span>Parchment</span>
 </button>
 
 <style>
   .theme-toggle {
     font-family: var(--font-display);
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     background: none;
@@ -40,7 +40,8 @@
       (theme === 'dark' ? night : parchment).className = 'theme-active';
       btn.replaceChildren(night, ' / ', parchment);
       btn.hidden = false;
-      btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to Parchment theme' : 'Switch to Night theme');
+      // El nombre accesible incluye el texto visible (WCAG 2.5.3).
+      btn.setAttribute('aria-label', `Night / Parchment theme, now ${theme === 'dark' ? 'Night' : 'Parchment'}`);
     });
   }
 

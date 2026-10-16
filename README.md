@@ -8,13 +8,18 @@ El plano (6 documentos) está en la carpeta compartida del proyecto: `ivan-arce/
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Servidor local |
-| `npm run build` | Build a `dist/` |
+| `npm run build` | Build a `dist/` (con noindex; producción lo quita con `CONTEXT=production`) |
 | `npm run check` | Revisión de tipos (`astro check`) |
-| `npm run test:paso1 -- <url>` | Pruebas del paso 1; con URL, también prueba la vista previa en vivo |
-| `npm run test:h1` | Un solo H1 por página y encabezados en orden |
-| `npm run test:dashes` | Sin guiones largos en el texto |
-| `npm run test:links` | Enlaces rotos en `dist/` |
-| `npm run secretlint` | Busca secretos en el repo |
+| `npm run test:paso1 -- <url>` | Build, rutas, cabeceras y sus valores; con URL, también la vista previa en vivo (noindex, https) |
+| `npm run test:paso2` | Un H1, encabezados, guiones largos, enlaces y navegador (360 px, video, F1, F2, menú, tema, correo) |
+| `npm run test:paso3` | Paso 2 + contraste de tokens, rasgos a evitar, F4, capturas en `docs/capturas/paso3/` y Lighthouse 90+ |
+| `npm run test:paso5` | SEO sobre un build de producción y Lighthouse SEO 100 |
+| `npm run test:paso6` | `npm audit`, secretlint y el último reporte del ladrón (riesgo de 10/100 o menos) |
+| `npm run test:paso7 -- <url>` | Todo lo anterior sobre producción, más enlaces externos |
+| `npm run ladron:huella` | Huella del código sin commit, para la línea `Revisado:` del reporte del ladrón |
+
+Las pruebas de navegador usan `PW_EXECUTABLE` si está definida, si no el Edge de Windows, si no el Chromium de Playwright.
+Con `E2E_BASE=<url>` las pruebas de navegador corren sobre una vista previa; con `E2E_SIN_VIMEO=1` se salta la prueba de "playing".
 
 ## Dónde se cambia cada cosa
 
@@ -32,6 +37,6 @@ El plano (6 documentos) está en la carpeta compartida del proyecto: `ivan-arce/
 ## Automatizaciones
 
 - `.githooks/pre-commit`: secretlint sobre los archivos del commit (`npm install` lo activa con `prepare`).
-- `.claude/settings.json`: la puerta del ladrón bloquea `git commit` y `git push` sin un reporte limpio y más nuevo que los cambios en `docs/seguridad/ladron-*.md`; al terminar la sesión se borran las capturas temporales de Playwright.
+- `.claude/settings.json`: la puerta del ladrón bloquea `git commit` y `git push` si el último reporte (`docs/seguridad/ladron-*.md`) tiene hallazgos críticos, altos o medios, o si su huella (`Revisado:`) no coincide con el código que se commitea o se sube. Al terminar la sesión se borran las capturas temporales de Playwright.
 
 Los textos marcados `TODO` no se publican.

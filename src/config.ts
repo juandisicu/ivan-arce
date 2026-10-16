@@ -18,7 +18,6 @@ export const TAGLINE = 'TODO Director of short films, commercials and music vide
 
 // Reel de la portada. TODO id real de Vimeo y fotograma del reel desde el Dropbox de Ivan.
 export const REEL = {
-  provider: 'vimeo' as const,
   id: '76979871',
   title: 'Ivan Arce reel',
   poster: reelPoster,

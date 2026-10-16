@@ -1,0 +1,55 @@
+// Huella del código que revisa el ladrón (plan, sección 6).
+// Es un sha256 de cada archivo cambiado (ruta + contenido), sin docs/. La puerta la recalcula:
+// si el código cambió después del reporte, la huella no coincide, aunque se toque el reporte.
+//
+// Uso: npm run ladron:huella   (imprime la huella de los cambios sin commit, para el reporte)
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// execFileSync con argumentos separados: un nombre de archivo raro no se interpreta como comando.
+const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'buffer', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+const lines = (buf) => buf.toString('utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+const fuera = (p) => p.startsWith('docs/');
+// Mismo resultado con LF o CRLF (Git en Windows convierte los finales de línea).
+const norm = (buf) => Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
+
+function calcular(paths, leer) {
+  const h = createHash('sha256');
+  for (const p of [...new Set(paths)].filter((p) => !fuera(p)).sort()) {
+    const contenido = leer(p);
+    const c = contenido === null ? 'BORRADO' : createHash('sha256').update(norm(contenido)).digest('hex');
+    h.update(`${p}\0${c}\n`);
+  }
+  return h.digest('hex');
+}
+
+// Cambios sin commit (lo que se está por commitear): archivos distintos de HEAD más los nuevos.
+export function huellaPendiente(root) {
+  const paths = [
+    ...lines(git(['diff', '--name-only', 'HEAD'], root)),
+    ...lines(git(['ls-files', '--others', '--exclude-standard'], root)),
+  ];
+  return calcular(paths, (p) => {
+    const f = join(root, p);
+    return existsSync(f) && statSync(f).isFile() ? readFileSync(f) : null;
+  });
+}
+
+// El último commit (lo que se está por subir): mismos archivos y contenidos que se revisaron antes del commit.
+export function huellaUltimoCommit(root) {
+  const paths = lines(git(['diff', '--name-only', 'HEAD~1', 'HEAD'], root));
+  return calcular(paths, (p) => {
+    try {
+      return git(['cat-file', '-p', `HEAD:${p}`], root);
+    } catch {
+      return null;
+    }
+  });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  console.log(`Revisado: ${huellaPendiente(process.cwd())}`);
+}

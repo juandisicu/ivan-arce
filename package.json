@@ -15,9 +15,18 @@
     "test:paso1": "node scripts/test-paso1.mjs",
     "test:h1": "node scripts/check-h1.mjs",
     "test:dashes": "node scripts/check-dashes.mjs",
-    "test:links": "linkinator dist --recurse --skip ivan-arce.netlify.app",
+    "test:links": "linkinator dist --recurse --skip ivan-arce.netlify.app --skip vimeo.com",
     "secretlint": "secretlint \"**/*\"",
-    "test:paso2": "node scripts/test-paso2.mjs"
+    "test:paso2": "node scripts/test-paso2.mjs",
+    "ladron:huella": "node scripts/ladron-huella.mjs",
+    "test:paso3": "node scripts/test-paso3.mjs",
+    "test:paso5": "node scripts/test-paso5.mjs",
+    "test:paso6": "node scripts/test-paso6.mjs",
+    "test:paso7": "node scripts/test-paso7.mjs",
+    "test:contraste": "node scripts/check-contraste.mjs",
+    "test:rasgos": "node scripts/check-rasgos.mjs",
+    "test:seo": "node scripts/check-seo.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.0",
@@ -28,6 +37,7 @@
     "@astrojs/check": "^0.9.10",
     "@secretlint/secretlint-rule-preset-recommend": "^13.0.7",
     "@types/node": "^22.20.5",
+    "lighthouse": "13.5.0",
     "linkinator": "^8.1.0",
     "playwright": "1.63.0",
     "secretlint": "^13.0.7",

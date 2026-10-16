@@ -14,7 +14,10 @@ const { all, active } = Astro.props;
 const shown = active ? all.filter((p) => p.data.type === active) : all;
 const filters: { href: string; label: string; type?: ProjectType }[] = [
   { href: '/work/', label: 'All' },
-  ...(['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[]).map((t) => ({
+  // Solo los tipos que tienen proyectos (decisión de Juan, 16-10-2026).
+  ...(['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[])
+    .filter((t) => all.some((p) => p.data.type === t))
+    .map((t) => ({
     href: `/work/type/${t}/`,
     label: PROJECT_TYPES[t],
     type: t,
@@ -61,7 +64,7 @@ const filters: { href: string; label: string; type?: ProjectType }[] = [
   }
   .filters a {
     font-family: var(--font-display);
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--ink-soft);

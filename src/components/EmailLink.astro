@@ -1,7 +1,8 @@
 ---
 // Correo de contacto armado en el navegador, para que los robots no lo lean del HTML (TRD sección 2).
+// En el HTML solo va la dirección invertida y en base64 (opción A aprobada por Juan); nada legible.
 // variant="button": "Write to Ivan". variant="address": el correo visible + "Copy email".
-// Sin JavaScript, el botón lleva a /contact/ y la dirección se muestra con "(at)".
+// Sin JavaScript, el botón lleva a /contact/ y en lugar del correo se muestra un aviso.
 import { CONTACT_EMAIL, CONTACT_SUBJECT } from '../config';
 
 interface Props {
@@ -9,18 +10,18 @@ interface Props {
 }
 
 const { variant } = Astro.props;
-const { user, domain } = CONTACT_EMAIL;
+const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.split('').reverse().join('')).toString('base64');
 ---
 
 {
   variant === 'button' ? (
-    <a class="btn" href="/contact/" data-mail data-u={user} data-d={domain} data-s={CONTACT_SUBJECT}>
+    <a class="btn" href="/contact/" data-mail data-m={encoded} data-s={CONTACT_SUBJECT}>
       Write to Ivan
     </a>
   ) : (
     <div class="address">
-      <a class="email" data-mail-text data-u={user} data-d={domain} data-s={CONTACT_SUBJECT}>
-        {user} (at) {domain}
+      <a class="email" data-mail-text data-m={encoded} data-s={CONTACT_SUBJECT}>
+        <span class="no-js">The email address appears when JavaScript is on.</span>
       </a>
       <div class="actions">
         <button class="copy" type="button" data-copy hidden>
@@ -34,6 +35,12 @@ const { user, domain } = CONTACT_EMAIL;
 }
 
 <style>
+  .no-js {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--ink-soft);
+    letter-spacing: 0;
+  }
   .email {
     font-family: var(--font-display);
     font-size: var(--text-lg);
@@ -58,7 +65,7 @@ const { user, domain } = CONTACT_EMAIL;
   }
   .copy {
     font-family: var(--font-display);
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     background: none;
@@ -74,21 +81,21 @@ const { user, domain } = CONTACT_EMAIL;
     border-color: var(--ink);
   }
   .copy-msg {
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     color: var(--ink-soft);
   }
 </style>
 
 <script>
-  const mailto = (el: HTMLElement) =>
-    `mailto:${el.dataset.u}@${el.dataset.d}?subject=${encodeURIComponent(el.dataset.s ?? '')}`;
+  const decode = (el: HTMLElement) => atob(el.dataset.m ?? '').split('').reverse().join('');
+  const mailto = (el: HTMLElement) => `mailto:${decode(el)}?subject=${encodeURIComponent(el.dataset.s ?? '')}`;
 
   document.querySelectorAll<HTMLAnchorElement>('[data-mail]').forEach((a) => {
     a.href = mailto(a);
   });
 
   document.querySelectorAll<HTMLAnchorElement>('[data-mail-text]').forEach((a) => {
-    const address = `${a.dataset.u}@${a.dataset.d}`;
+    const address = decode(a);
     a.textContent = address;
     a.href = mailto(a);
 

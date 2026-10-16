@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import VideoFacade from '../../components/VideoFacade.astro';
 import EmailLink from '../../components/EmailLink.astro';
@@ -41,9 +41,9 @@ const facts = [
     <div class="media">
       {
         d.video ? (
-          <VideoFacade provider={d.video.provider} id={d.video.id} title={d.title} poster={d.cover} posterAlt={d.coverAlt} priority />
+          <VideoFacade id={d.video.id} title={d.title} poster={d.cover} posterAlt={d.coverAlt} priority />
         ) : (
-          <Image src={d.cover} alt={d.coverAlt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" fetchpriority="high" />
+          <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" fetchpriority="high" />
         )
       }
     </div>
@@ -76,7 +76,7 @@ const facts = [
           <h2 id="stills">Stills</h2>
           <div class="still-grid">
             {d.stills.map((s) => (
-              <Image src={s.src} alt={s.alt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" />
+              <Picture formats={['avif', 'webp']} src={s.src} alt={s.alt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" />
             ))}
           </div>
         </section>
@@ -146,7 +146,7 @@ const facts = [
   }
   .meta {
     color: var(--ink-soft);
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
     margin-bottom: var(--space-6);
   }
   .media :global(img) {
@@ -226,6 +226,6 @@ const facts = [
     font-family: var(--font-display);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    font-size: var(--text-credit);
+    font-size: var(--text-body);
   }
 </style>

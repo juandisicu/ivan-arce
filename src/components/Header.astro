@@ -1,5 +1,6 @@
 ---
 import { SITE_NAME } from '../config';
+import ThemeToggle from './ThemeToggle.astro';
 
 const links = [
   { href: '/work/', label: 'Work' },
@@ -12,7 +13,10 @@ const path = Astro.url.pathname;
 <header class="site-header">
   <div class="container bar">
     <a class="brand" href="/">{SITE_NAME}</a>
-    <nav aria-label="Main">
+    <button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="site-menu" hidden>
+      Menu
+    </button>
+    <nav id="site-menu" class="menu" aria-label="Main" data-menu>
       <ul>
         {
           links.map((l) => (
@@ -24,6 +28,7 @@ const path = Astro.url.pathname;
           ))
         }
       </ul>
+      <div class="menu-theme"><ThemeToggle /></div>
     </nav>
   </div>
 </header>
@@ -31,16 +36,19 @@ const path = Astro.url.pathname;
 <style>
   .site-header {
     border-bottom: var(--rule) solid var(--line);
+    position: relative;
   }
   .bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: var(--space-4);
     min-height: var(--space-8);
   }
   .brand,
-  nav a {
+  .menu a,
+  .menu-btn {
     font-family: var(--font-display);
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -50,18 +58,99 @@ const path = Astro.url.pathname;
   .brand {
     font-size: var(--text-body);
   }
-  nav ul {
+  .menu ul {
     display: flex;
     gap: var(--space-5);
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  nav a {
+  .menu a {
     font-size: var(--text-credit);
+    transition: color var(--ease);
   }
-  nav a:hover,
-  nav a[aria-current='page'] {
+  .menu a:hover,
+  .menu a[aria-current='page'] {
     color: var(--gold);
   }
+  .menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .menu-btn {
+    font-size: var(--text-credit);
+    background: none;
+    border: var(--rule) solid var(--line);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    transition: border-color var(--ease), color var(--ease);
+  }
+  .menu-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Celular: con JavaScript el menú es un panel que abre el botón; sin JavaScript los enlaces quedan visibles. */
+  @media (max-width: 719px) {
+    :global(.js) .menu-btn {
+      display: inline-block;
+    }
+    :global(.js) .menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      background: var(--bg);
+      border-bottom: var(--rule) solid var(--line);
+      padding: var(--space-5) var(--space-4) var(--space-6);
+    }
+    :global(.js) .menu[data-open] {
+      display: block;
+    }
+    :global(.js) .menu ul {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    :global(.js) .menu a {
+      font-size: var(--text-body);
+    }
+    :global(.js) .menu-theme {
+      display: block;
+      margin-top: var(--space-5);
+    }
+  }
+  @media (min-width: 720px) {
+    .menu-btn {
+      display: none !important;
+    }
+  }
 </style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  btn.hidden = false;
+
+  const setOpen = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Close' : 'Menu';
+    menu.toggleAttribute('data-open', open);
+  };
+
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    setOpen(open);
+    if (open) menu.querySelector('a')?.focus();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      btn.focus();
+    }
+  });
+</script>

@@ -1,0 +1,67 @@
+---
+// Selector de tema "Night / Parchment" (documento 3). Puede haber varios en la página; todos se sincronizan.
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to Parchment theme" hidden>
+  <span class="theme-active">Night</span> / <span>Parchment</span>
+</button>
+
+<style>
+  .theme-toggle {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: none;
+    border: 0;
+    padding: var(--space-2) 0;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color var(--ease);
+  }
+  .theme-toggle:hover {
+    color: var(--gold);
+  }
+</style>
+
+<script>
+  function current(): 'dark' | 'light' {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function paint() {
+    const theme = current();
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      // Se resalta el tema activo: "Night / Parchment" con el activo en oro.
+      const night = document.createElement('span');
+      night.textContent = 'Night';
+      const parchment = document.createElement('span');
+      parchment.textContent = 'Parchment';
+      (theme === 'dark' ? night : parchment).className = 'theme-active';
+      btn.replaceChildren(night, ' / ', parchment);
+      btn.hidden = false;
+      btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to Parchment theme' : 'Switch to Night theme');
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // Sin almacenamiento (modo privado): el tema dura hasta recargar.
+      }
+      paint();
+    });
+  });
+
+  paint();
+</script>
+
+<style is:global>
+  .theme-active {
+    color: var(--gold);
+  }
+</style>

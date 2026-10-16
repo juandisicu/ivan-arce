@@ -1,0 +1,126 @@
+---
+// Correo de contacto armado en el navegador, para que los robots no lo lean del HTML (TRD sección 2).
+// variant="button": "Write to Ivan". variant="address": el correo visible + "Copy email".
+// Sin JavaScript, el botón lleva a /contact/ y la dirección se muestra con "(at)".
+import { CONTACT_EMAIL, CONTACT_SUBJECT } from '../config';
+
+interface Props {
+  variant: 'button' | 'address';
+}
+
+const { variant } = Astro.props;
+const { user, domain } = CONTACT_EMAIL;
+---
+
+{
+  variant === 'button' ? (
+    <a class="btn" href="/contact/" data-mail data-u={user} data-d={domain} data-s={CONTACT_SUBJECT}>
+      Write to Ivan
+    </a>
+  ) : (
+    <div class="address">
+      <a class="email" data-mail-text data-u={user} data-d={domain} data-s={CONTACT_SUBJECT}>
+        {user} (at) {domain}
+      </a>
+      <div class="actions">
+        <button class="copy" type="button" data-copy hidden>
+          Copy email
+        </button>
+        <span class="copy-msg" data-copy-msg role="status" aria-live="polite" />
+        <span class="visually-hidden" data-copy-sr role="status" aria-live="polite" />
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .email {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+  @media (min-width: 900px) {
+    .email {
+      font-size: var(--text-xl);
+    }
+  }
+  a.email[href]:hover {
+    color: var(--gold);
+  }
+  .actions {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    margin-top: var(--space-3);
+  }
+  .copy {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: none;
+    border: 0;
+    border-bottom: var(--rule) solid var(--gold);
+    padding: var(--space-1) 0;
+    color: var(--gold);
+    cursor: pointer;
+    transition: color var(--ease), border-color var(--ease);
+  }
+  .copy:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  .copy-msg {
+    font-size: var(--text-credit);
+    color: var(--ink-soft);
+  }
+</style>
+
+<script>
+  const mailto = (el: HTMLElement) =>
+    `mailto:${el.dataset.u}@${el.dataset.d}?subject=${encodeURIComponent(el.dataset.s ?? '')}`;
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-mail]').forEach((a) => {
+    a.href = mailto(a);
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-mail-text]').forEach((a) => {
+    const address = `${a.dataset.u}@${a.dataset.d}`;
+    a.textContent = address;
+    a.href = mailto(a);
+
+    const box = a.closest('.address')!;
+    const btn = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const msg = box.querySelector<HTMLElement>('[data-copy-msg]')!;
+    const sr = box.querySelector<HTMLElement>('[data-copy-sr]')!;
+    btn.hidden = false;
+
+    let busy = false; // F1: clics repetidos se ignoran mientras dice "Copied".
+    btn.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        await navigator.clipboard.writeText(address);
+        btn.textContent = 'Copied';
+        msg.textContent = '';
+        sr.textContent = 'Email copied';
+      } catch {
+        // F2: si el navegador no deja copiar, se selecciona el correo y se explica qué hacer.
+        const range = document.createRange();
+        range.selectNodeContents(a);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+        msg.textContent = 'Press Ctrl+C to copy';
+      }
+      setTimeout(() => {
+        btn.textContent = 'Copy email';
+        sr.textContent = '';
+        busy = false;
+      }, 2000);
+    });
+  });
+</script>

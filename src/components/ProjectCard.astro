@@ -1,0 +1,74 @@
+---
+// Tarjeta de proyecto (documento 3): fotograma sin marco, número romano, título en Cinzel, tipo y año.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { PROJECT_TYPES } from '../config';
+import { roman } from '../lib/format';
+
+interface Props {
+  project: CollectionEntry<'work'>;
+  index: number;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project, index, headingLevel = 'h3' } = Astro.props;
+const d = project.data;
+const Heading = headingLevel;
+---
+
+<article class="card">
+  <a href={`/work/${d.slug}/`}>
+    <div class="frame">
+      <Image src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" />
+    </div>
+    <p class="num" aria-hidden="true">{roman(index)}</p>
+    <Heading class="title">{d.title}</Heading>
+    <p class="meta">{PROJECT_TYPES[d.type]} · {d.year}</p>
+  </a>
+</article>
+
+<style>
+  .card a {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .frame {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter var(--ease);
+  }
+  .card a:hover .frame :global(img) {
+    filter: brightness(1.12);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    margin: var(--space-4) 0 var(--space-1);
+  }
+  .title {
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-1);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--ease);
+  }
+  .card a:hover .title {
+    text-decoration-color: var(--gold);
+  }
+  .meta {
+    font-size: var(--text-credit);
+    color: var(--ink-soft);
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,160 @@
+---
+// Reproductor con fachada (documento 3): se ve un fotograma con botón y el reproductor
+// solo carga al hacer clic. Sin JavaScript es un enlace a la página del video.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { videoEmbedUrl, videoPageUrl } from '../lib/format';
+
+interface Props {
+  provider: 'vimeo' | 'youtube';
+  id: string;
+  title: string;
+  poster: ImageMetadata;
+  posterAlt: string;
+  priority?: boolean;
+}
+
+const { provider, id, title, poster, posterAlt, priority = false } = Astro.props;
+const page = videoPageUrl(provider, id);
+const platform = provider === 'vimeo' ? 'Vimeo' : 'YouTube';
+---
+
+<div class="facade" data-video-facade data-embed={videoEmbedUrl(provider, id)} data-title={title} data-state="idle">
+  <a class="facade-link" href={page} rel="noopener">
+    <Image
+      src={poster}
+      alt={posterAlt}
+      widths={[640, 960, 1280, 1920]}
+      sizes="(min-width: 1280px) 1280px, 100vw"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+    <span class="play" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+        <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+        <circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="0.75"></circle>
+        <path d="M26 21 L45 32 L26 43 Z" fill="currentColor"></path>
+      </svg>
+    </span>
+    <span class="visually-hidden">Play {title}</span>
+  </a>
+  <p class="status" data-status role="status" aria-live="polite"></p>
+  <p class="error" data-error hidden>
+    The video couldn't load. <a href={page} rel="noopener">Watch it on {platform}</a>.
+  </p>
+</div>
+
+<style>
+  .facade {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-2);
+    overflow: hidden;
+  }
+  .facade-link,
+  .facade :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .facade-link :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter var(--ease);
+  }
+  .facade-link:hover :global(img) {
+    filter: brightness(1.12);
+  }
+  /* Mientras carga se sigue viendo el fotograma con "Loading"; el reproductor aparece al estar listo. */
+  .facade[data-state='loading'] :global(iframe) {
+    opacity: 0;
+  }
+  .status,
+  .error {
+    z-index: 1;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+  }
+  .facade-link:hover .play {
+    color: var(--ink);
+  }
+  .status {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-3);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .error {
+    position: absolute;
+    inset: auto 0 0 0;
+    margin: 0;
+    max-width: none;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg);
+    color: var(--ink);
+    border-top: var(--rule) solid var(--ember);
+  }
+</style>
+
+<script>
+  // Tiempo máximo para que el reproductor avise que está listo antes de mostrar el error (F2).
+  const TIMEOUT_MS = 10000;
+
+  function start(facade: HTMLElement) {
+    if (facade.dataset.state !== 'idle') return;
+    facade.dataset.state = 'loading';
+    const status = facade.querySelector<HTMLElement>('[data-status]')!;
+    const error = facade.querySelector<HTMLElement>('[data-error]')!;
+    status.textContent = 'Loading';
+
+    const iframe = document.createElement('iframe');
+    iframe.src = facade.dataset.embed!;
+    iframe.title = facade.dataset.title!;
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+    const origin = new URL(iframe.src).origin;
+    let ready = false;
+    const fail = () => {
+      if (ready) return;
+      facade.dataset.state = 'error';
+      status.textContent = '';
+      iframe.remove();
+      facade.querySelector<HTMLElement>('.facade-link')!.hidden = false;
+      error.hidden = false;
+    };
+    // El reproductor manda un mensaje al cargar. Si la red lo bloquea, no llega y se muestra el error.
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== origin || e.source !== iframe.contentWindow) return;
+      ready = true;
+      facade.dataset.state = 'playing';
+      status.textContent = '';
+      facade.querySelector<HTMLElement>('.facade-link')!.hidden = true;
+      window.removeEventListener('message', onMessage);
+    };
+    window.addEventListener('message', onMessage);
+    setTimeout(fail, TIMEOUT_MS);
+    facade.appendChild(iframe);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-video-facade]').forEach((facade) => {
+    facade.querySelector('.facade-link')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      start(facade);
+    });
+  });
+</script>

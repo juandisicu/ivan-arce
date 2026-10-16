@@ -1,10 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
+import EmailLink from '../components/EmailLink.astro';
 ---
 
-<Base title="Contact" description="TODO how to write to Ivan Arce about a project.">
-  <section class="container">
+<Base title="Contact" description="TODO Write to Ivan Arce about a film, commercial or music video.">
+  <section class="container page">
     <h1>Contact</h1>
-    <p class="todo">TODO email, Copy email and Write to Ivan (paso 2).</p>
+    <p class="lead">For projects, commissions and festival requests, write to Ivan directly.</p>
+    <div class="address">
+      <EmailLink variant="address" />
+    </div>
+    <EmailLink variant="button" />
   </section>
 </Base>
+
+<style>
+  .page {
+    padding-top: var(--space-8);
+  }
+  .lead {
+    font-size: var(--text-lg);
+    color: var(--ink-soft);
+    margin-bottom: var(--space-7);
+  }
+  .address {
+    margin-bottom: var(--space-7);
+  }
+</style>

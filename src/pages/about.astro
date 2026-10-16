@@ -1,10 +1,72 @@
 ---
 import Base from '../layouts/Base.astro';
+import Portrait from '../components/Portrait.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { SOCIALS } from '../config';
 ---
 
-<Base title="About" description="TODO description of Ivan Arce, his background and how he works.">
-  <section class="container">
-    <h1>About</h1>
-    <p class="todo">TODO foto. TODO revisar: biography in English, approved by Juan.</p>
+<Base title="About" description="TODO Ivan Arce, film director: background, way of working and selected festivals.">
+  <section class="container page">
+    <div class="top">
+      <Portrait size="lg" />
+      <h1>About</h1>
+    </div>
+
+    <div class="text">
+      <p class="todo">TODO revisar: biography in English, written from Ivan's material, passed through humanizer and approved by Juan.</p>
+
+      <h2>How Ivan works</h2>
+      <p class="todo">TODO revisar: how Ivan works with producers, crews and actors.</p>
+
+      <h2>Selected festivals</h2>
+      <p class="todo">TODO real festivals and awards, with year.</p>
+
+      {
+        SOCIALS.length > 0 && (
+          <>
+            <h2>Elsewhere</h2>
+            <ul class="socials">
+              {SOCIALS.map((s) => (
+                <li>
+                  <a href={s.url} rel="me noopener">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      <p class="cta"><EmailLink variant="button" /></p>
+    </div>
   </section>
 </Base>
+
+<style>
+  .page {
+    padding-top: var(--space-8);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
+    margin-bottom: var(--space-7);
+  }
+  .top h1 {
+    margin: 0;
+  }
+  .text h2 {
+    margin-top: var(--space-8);
+  }
+  .socials {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    gap: var(--space-5);
+  }
+  .cta {
+    margin-top: var(--space-8);
+  }
+</style>

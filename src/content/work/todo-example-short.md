@@ -4,12 +4,24 @@ slug: "todo-example-short"
 type: "short-film"
 year: 2025
 role: "Writer / Director"
-logline: "TODO placeholder project. Replace with a real film from Ivan's Dropbox before publishing."
+logline: "TODO placeholder short film. Replace with a real film from Ivan's Dropbox before publishing."
 cover: "../../assets/todo/todo-still.jpg"
-coverAlt: "TODO placeholder still"
+coverAlt: "TODO placeholder still from the short film"
+video: { provider: "vimeo", id: "76979871" }
 runtime: "12 min"
+production: "TODO production company"
+credits:
+  - { role: "Director", name: "Ivan Arce" }
+  - { role: "Cinematography", name: "TODO name" }
+  - { role: "Editing", name: "TODO name" }
+  - { role: "Music", name: "TODO name" }
+stills:
+  - { src: "../../assets/todo/todo-still-2.jpg", alt: "TODO still one" }
+  - { src: "../../assets/todo/todo-still-3.jpg", alt: "TODO still two" }
+laurels:
+  - { festival: "TODO Festival", year: 2025, award: "Official Selection" }
 featured: true
 order: 1
 ---
 
-TODO synopsis.
+TODO synopsis. Two or three sentences about the story, written from what Ivan sends.

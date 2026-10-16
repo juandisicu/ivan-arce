@@ -31,8 +31,20 @@ h3 {
   margin: 0 0 var(--space-5);
 }
 
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+
+/* Cinzel en mayúsculas es ancha: en celular el H1 baja a 28 px para que "DOCUMENTARIES" quepa en 360 px. */
 h1 {
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
+}
+@media (min-width: 480px) {
+  h1 {
+    font-size: var(--text-2xl);
+  }
 }
 h2 {
   font-size: var(--text-xl);

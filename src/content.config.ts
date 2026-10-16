@@ -25,7 +25,7 @@ const work = defineCollection({
       credits: z.array(z.object({ role: z.string(), name: z.string() })).optional(),
       stills: z.array(z.object({ src: image(), alt })).optional(),
       laurels: z.array(z.object({ festival: z.string(), year: z.number().int(), award: z.string().optional() })).optional(),
-      press: z.array(z.object({ outlet: z.string(), url: z.url(), quote: z.string().optional() })).optional(),
+      press: z.array(z.object({ outlet: z.string(), url: z.url({ protocol: /^https?$/ }), quote: z.string().optional() })).optional(),
       featured: z.boolean().default(false),
       order: z.number().optional(),
       draft: z.boolean().default(false),

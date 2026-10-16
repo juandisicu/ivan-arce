@@ -1,0 +1,89 @@
+---
+// Lista de Trabajos con filtro por tipo (documento 4). El filtro son páginas estáticas
+// (/work/ y /work/type/<tipo>/), así funciona sin JavaScript y "atrás" vuelve al mismo filtro.
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+import { PROJECT_TYPES, type ProjectType } from '../config';
+
+interface Props {
+  all: CollectionEntry<'work'>[];
+  active?: ProjectType;
+}
+
+const { all, active } = Astro.props;
+const shown = active ? all.filter((p) => p.data.type === active) : all;
+const filters: { href: string; label: string; type?: ProjectType }[] = [
+  { href: '/work/', label: 'All' },
+  ...(['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[]).map((t) => ({
+    href: `/work/type/${t}/`,
+    label: PROJECT_TYPES[t],
+    type: t,
+  })),
+];
+---
+
+<nav class="filters" aria-label="Filter by type">
+  <ul>
+    {
+      filters.map((f) => (
+        <li>
+          <a href={f.href} aria-current={f.type === active ? 'page' : undefined}>
+            {f.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+{
+  shown.length > 0 ? (
+    <div class="grid">
+      {shown.map((p) => (
+        <ProjectCard project={p} index={all.indexOf(p) + 1} headingLevel="h2" />
+      ))}
+    </div>
+  ) : (
+    <p class="empty">
+      No projects of this type yet. <a href="/work/">See all work</a>.
+    </p>
+  )
+}
+
+<style>
+  .filters ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    list-style: none;
+    margin: 0 0 var(--space-7);
+    padding: 0;
+  }
+  .filters a {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: var(--rule) solid transparent;
+    padding-bottom: var(--space-1);
+    transition: color var(--ease), border-color var(--ease);
+  }
+  .filters a:hover {
+    color: var(--ink);
+  }
+  .filters a[aria-current='page'] {
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-7) var(--space-6);
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

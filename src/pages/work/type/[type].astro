@@ -1,0 +1,30 @@
+---
+import Base from '../../../layouts/Base.astro';
+import WorkList from '../../../components/WorkList.astro';
+import { PROJECT_TYPES, type ProjectType } from '../../../config';
+import { getProjects } from '../../../lib/work';
+
+export function getStaticPaths() {
+  return (['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[]).map((type) => ({
+    params: { type },
+  }));
+}
+
+const type = Astro.params.type as ProjectType;
+const all = await getProjects();
+const label = PROJECT_TYPES[type];
+const plural = label.endsWith('y') ? `${label.slice(0, -1)}ies` : `${label}s`;
+---
+
+<Base title={`${plural} · Work`} description={`TODO ${plural} directed by Ivan Arce.`}>
+  <section class="container page">
+    <h1>{plural}</h1>
+    <WorkList all={all} active={type} />
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: var(--space-8);
+  }
+</style>

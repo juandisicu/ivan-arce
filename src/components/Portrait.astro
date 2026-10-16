@@ -1,0 +1,54 @@
+---
+// Foto de perfil circular con filete dorado (documento 3). Mientras no llegue la foto, recuadro TODO.
+// TODO foto: poner la foto de Ivan en src/assets/ y pasarla como `src`.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src?: ImageMetadata;
+  size: 'sm' | 'lg';
+}
+
+const { src, size } = Astro.props;
+// Sin atributo style: la CSP no permite estilos en línea.
+const px = size === 'sm' ? 96 : 128;
+---
+
+<div class:list={['portrait', size]}>
+  {
+    src ? (
+      <Image src={src} alt="Ivan Arce" width={px * 2} height={px * 2} />
+    ) : (
+      <span class="todo-photo todo" aria-hidden="true">TODO foto</span>
+    )
+  }
+</div>
+
+<style>
+  .portrait {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: var(--rule) solid var(--gold);
+    padding: var(--space-1);
+    flex: none;
+  }
+  .portrait.lg {
+    width: 128px;
+    height: 128px;
+  }
+  .portrait :global(img),
+  .todo-photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .todo-photo {
+    display: grid;
+    place-items: center;
+    background: var(--bg-2);
+    font-size: var(--text-credit);
+    color: var(--ink-soft);
+  }
+</style>

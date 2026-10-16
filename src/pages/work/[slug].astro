@@ -1,24 +1,231 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import VideoFacade from '../../components/VideoFacade.astro';
+import EmailLink from '../../components/EmailLink.astro';
 import { PROJECT_TYPES } from '../../config';
+import { roman } from '../../lib/format';
+import { getProjects } from '../../lib/work';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('work', ({ data }) => !data.draft);
-  return projects.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+  const all = await getProjects();
+  return all.map((entry, i) => ({
+    params: { slug: entry.data.slug },
+    props: { entry, index: i + 1, next: all[(i + 1) % all.length] },
+  }));
 }
 
-const { entry } = Astro.props;
+const { entry, index, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+
+// Ficha técnica: año, duración, cliente o productora, y el equipo principal.
+const facts = [
+  { role: 'Year', name: String(d.year) },
+  d.runtime && { role: 'Runtime', name: d.runtime },
+  d.client && { role: 'Client', name: d.client },
+  d.production && { role: 'Production', name: d.production },
+  ...(d.credits ?? []),
+].filter(Boolean) as { role: string; name: string }[];
 ---
 
 <Base title={d.title} description={d.logline}>
-  <article class="container">
-    <h1>{d.title}</h1>
-    <p>{PROJECT_TYPES[d.type]}, {d.year}. {d.role}.</p>
-    <Image src={d.cover} alt={d.coverAlt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1280px, 100vw" />
-    <Content />
+  <article class="container project">
+    <header class="intro">
+      <p class="num" aria-hidden="true">{roman(index)}</p>
+      <h1>{d.title}</h1>
+      <p class="meta">{PROJECT_TYPES[d.type]} · {d.year} · {d.role}</p>
+    </header>
+
+    <div class="media">
+      {
+        d.video ? (
+          <VideoFacade provider={d.video.provider} id={d.video.id} title={d.title} poster={d.cover} posterAlt={d.coverAlt} priority />
+        ) : (
+          <Image src={d.cover} alt={d.coverAlt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" fetchpriority="high" />
+        )
+      }
+    </div>
+
+    <div class="body">
+      <section class="synopsis" aria-labelledby="synopsis">
+        <h2 id="synopsis">Synopsis</h2>
+        <p class="logline">{d.logline}</p>
+        <Content />
+      </section>
+
+      <section class="facts" aria-labelledby="credits">
+        <h2 id="credits">Credits</h2>
+        <dl>
+          {
+            facts.map((f) => (
+              <div>
+                <dt>{f.role}</dt>
+                <dd>{f.name}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </div>
+
+    {
+      d.stills && d.stills.length > 0 && (
+        <section class="stills" aria-labelledby="stills">
+          <h2 id="stills">Stills</h2>
+          <div class="still-grid">
+            {d.stills.map((s) => (
+              <Image src={s.src} alt={s.alt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      d.laurels && d.laurels.length > 0 && (
+        <section class="laurels" aria-labelledby="festivals">
+          <h2 id="festivals">Festivals</h2>
+          <ul>
+            {d.laurels.map((l) => (
+              <li>
+                {l.festival} {l.year}
+                {l.award && <span class="award">, {l.award}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      d.press && d.press.length > 0 && (
+        <section class="press" aria-labelledby="press">
+          <h2 id="press">Press</h2>
+          <ul>
+            {d.press.map((p) => (
+              <li>
+                {p.quote && <q>{p.quote}</q>}{' '}
+                <a href={p.url} rel="noopener">
+                  {p.outlet}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <footer class="outro">
+      <EmailLink variant="button" />
+      {
+        next.id !== entry.id && (
+          <a class="next" href={`/work/${next.data.slug}/`}>
+            Next: {next.data.title}
+          </a>
+        )
+      }
+    </footer>
   </article>
 </Base>
+
+<style>
+  .project {
+    padding-top: var(--space-8);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    margin-bottom: var(--space-2);
+  }
+  .intro h1 {
+    margin-bottom: var(--space-3);
+  }
+  .meta {
+    color: var(--ink-soft);
+    font-size: var(--text-credit);
+    margin-bottom: var(--space-6);
+  }
+  .media :global(img) {
+    width: 100%;
+  }
+  .body {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: var(--space-8);
+  }
+  @media (min-width: 900px) {
+    .body {
+      grid-template-columns: 3fr 2fr;
+      gap: var(--space-8);
+    }
+  }
+  .logline {
+    font-size: var(--text-lg);
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    border-bottom: var(--rule) solid var(--line);
+  }
+  dt {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+  dd {
+    margin: 0;
+  }
+  .stills,
+  .laurels,
+  .press {
+    margin-top: var(--space-8);
+  }
+  .still-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+  @media (min-width: 900px) {
+    .still-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .laurels ul,
+  .press ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .laurels li,
+  .press li {
+    padding: var(--space-2) 0;
+  }
+  .award {
+    color: var(--ink-soft);
+  }
+  .outro {
+    margin-top: var(--space-9);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-5);
+  }
+  .next {
+    font-family: var(--font-display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: var(--text-credit);
+  }
+</style>

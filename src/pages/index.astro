@@ -1,29 +1,99 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { SITE_NAME } from '../config';
+import VideoFacade from '../components/VideoFacade.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Portrait from '../components/Portrait.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { SITE_NAME, TAGLINE, REEL } from '../config';
+import { getProjects } from '../lib/work';
 
-// Obra gruesa: esqueleto. Portada, reel, destacados, about corto y contacto llegan en el paso 2.
-const featured = (await getCollection('work', ({ data }) => data.featured && !data.draft)).sort(
-  (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99),
-);
+const all = await getProjects();
+const featured = all.filter((p) => p.data.featured).slice(0, 6);
 ---
 
-<Base title={SITE_NAME} description="TODO one-line description of Ivan Arce's work as a film director.">
-  <section class="container">
-    <h1>{SITE_NAME}</h1>
-    <p class="todo">TODO one line about what Ivan makes.</p>
+<Base title={SITE_NAME} description="TODO Ivan Arce is a film director. Short films, commercials and music videos.">
+  <section class="hero container">
+    <h1 class="name">{SITE_NAME}</h1>
+    <p class="tagline">{TAGLINE}</p>
+    <div class="reel">
+      <VideoFacade {...REEL} priority />
+    </div>
   </section>
-  <section class="container" aria-labelledby="featured">
-    <h2 id="featured">Selected work</h2>
-    <ul>
-      {
-        featured.map((p) => (
-          <li>
-            <a href={`/work/${p.data.slug}/`}>{p.data.title}</a> ({p.data.year})
-          </li>
-        ))
-      }
-    </ul>
+
+  <section class="container block" aria-labelledby="selected">
+    <div class="head">
+      <h2 id="selected">Selected work</h2>
+      <a href="/work/">All work</a>
+    </div>
+    <div class="grid">
+      {featured.map((p) => <ProjectCard project={p} index={all.indexOf(p) + 1} />)}
+    </div>
+  </section>
+
+  <section class="container block about" aria-labelledby="about">
+    <Portrait size="sm" />
+    <div>
+      <h2 id="about">About</h2>
+      <p class="todo">TODO revisar: two or three sentences about Ivan, from his own material.</p>
+      <a href="/about/">More about Ivan</a>
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="contact">
+    <h2 id="contact">Contact</h2>
+    <p>For projects, commissions and festival requests.</p>
+    <EmailLink variant="button" />
   </section>
 </Base>
+
+<style>
+  .hero {
+    padding-top: var(--space-8);
+  }
+  .name {
+    font-size: var(--text-2xl);
+    letter-spacing: 0.14em;
+    margin-bottom: var(--space-3);
+  }
+  @media (min-width: 900px) {
+    .hero {
+      padding-top: var(--space-9);
+    }
+    .name {
+      font-size: var(--text-4xl);
+    }
+  }
+  .tagline {
+    font-size: var(--text-lg);
+    color: var(--ink-soft);
+    margin-bottom: var(--space-7);
+  }
+  .block {
+    margin-top: var(--space-9);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .head h2 {
+    margin: 0;
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-7) var(--space-6);
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    align-items: flex-start;
+  }
+</style>

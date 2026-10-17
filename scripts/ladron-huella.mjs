@@ -28,13 +28,14 @@ function calcular(paths, leer) {
 
 // Cambios sin commit (lo que se está por commitear): archivos distintos de HEAD más los nuevos.
 export function huellaPendiente(root) {
-  const paths = [
-    ...lines(git(['diff', '--name-only', 'HEAD'], root)),
-    ...lines(git(['ls-files', '--others', '--exclude-standard'], root)),
-  ];
+  const nuevos = lines(git(['ls-files', '--others', '--exclude-standard'], root));
+  const paths = [...lines(git(['diff', '--name-only', 'HEAD'], root)), ...nuevos];
+  // Lo que va a quedar en el commit: archivos del índice y nuevos. Un archivo sacado del índice
+  // (git rm --cached) cuenta como borrado aunque siga en el disco, igual que en huellaCommit.
+  const enCommit = new Set([...lines(git(['ls-files'], root)), ...nuevos]);
   return calcular(paths, (p) => {
     const f = join(root, p);
-    return existsSync(f) && statSync(f).isFile() ? readFileSync(f) : null;
+    return enCommit.has(p) && existsSync(f) && statSync(f).isFile() ? readFileSync(f) : null;
   });
 }
 

@@ -22,3 +22,7 @@ playwright-report/
 .DS_Store
 Thumbs.db
 .idea/
+
+# resultados de pruebas que se regeneran en cada corrida (las capturas aprobadas se copian aparte)
+docs/capturas/paso3/
+docs/lighthouse/

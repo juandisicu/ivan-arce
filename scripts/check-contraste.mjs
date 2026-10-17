@@ -41,8 +41,24 @@ for (const [nombre, t] of [
     const linea = `--${a} sobre --${b}: ${r.toFixed(2)}:1 (mínimo ${min}, ${uso})`;
     r >= min ? s.ok(linea) : s.mal(linea);
   }
-  // Ícono de reproducir: siempre #EDE4D3 sobre el círculo oscuro (N4).
-  const play = ratio('#ede4d3', '#0f0e0c');
-  play >= 3 ? s.ok(`ícono de reproducir: ${play.toFixed(2)}:1 (mínimo 3)`) : s.mal(`ícono de reproducir: ${play.toFixed(2)}:1`);
+}
+
+// Botón de reproducir: el ícono sobre el círculo semitransparente, compuesto sobre el peor fotograma
+// posible (blanco) y sobre uno negro. Mínimo 3:1 para un control que no es texto (WCAG 1.4.11).
+s.titulo('Botón de reproducir (los dos temas)');
+const ink = css.match(/--play-ink:\s*(#[0-9a-f]{6})/i)?.[1];
+const disc = css.match(/--play-disc:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/i);
+if (!ink || !disc) s.mal('faltan --play-ink o --play-disc en tokens.css');
+else {
+  const [r, g, b, a] = disc.slice(1).map(Number);
+  const sobre = (fondo) => '#' + [r, g, b].map((c) => Math.round(c * a + fondo * (1 - a)).toString(16).padStart(2, '0')).join('');
+  for (const [nombre, fondo] of [
+    ['fotograma blanco', 255],
+    ['fotograma negro', 0],
+  ]) {
+    const rr = ratio(ink, sobre(fondo));
+    const linea = `ícono sobre el círculo, con ${nombre}: ${rr.toFixed(2)}:1 (mínimo 3)`;
+    rr >= 3 ? s.ok(linea) : s.mal(linea);
+  }
 }
 s.fin();

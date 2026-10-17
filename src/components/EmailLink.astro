@@ -2,7 +2,8 @@
 // Correo de contacto armado en el navegador, para que los robots no lo lean del HTML (TRD sección 2).
 // En el HTML solo va la dirección invertida y en base64 (opción A aprobada por Juan); nada legible.
 // variant="button": "Write to Ivan". variant="address": el correo visible + "Copy email".
-// Sin JavaScript, el botón lleva a /contact/ y en lugar del correo se muestra un aviso.
+// Sin JavaScript no se muestra el correo (decisión de Juan, 17-10-2026): el botón y el aviso del pie llevan a
+// /contact/, y ahí se explica que hace falta JavaScript.
 import { CONTACT_EMAIL, CONTACT_SUBJECT } from '../config';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { variant } = Astro.props;
+const enContacto = Astro.url.pathname === '/contact/';
 const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.split('').reverse().join('')).toString('base64');
 ---
 
@@ -20,8 +22,8 @@ const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.spli
     </a>
   ) : (
     <div class="address">
-      <a class="email" data-mail-text data-m={encoded} data-s={CONTACT_SUBJECT}>
-        <span class="no-js">The email address appears when JavaScript is on.</span>
+      <a class="email" href={enContacto ? undefined : '/contact/'} data-mail-text data-m={encoded} data-s={CONTACT_SUBJECT}>
+        <span class="no-js">{enContacto ? "Turn on JavaScript to see Ivan's email address." : 'How to contact Ivan'}</span>
       </a>
       <div class="actions">
         <button class="copy" type="button" data-copy hidden>

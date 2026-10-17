@@ -35,11 +35,19 @@ try {
     await page.click('footer [data-theme-toggle]');
     const despues = await page.getAttribute('[data-video-facade] iframe', 'src').catch(() => null);
     despues === src ? s.ok('el reproductor sigue en su lugar tras cambiar de tema dos veces') : s.mal('el reproductor se perdió al cambiar de tema');
-    const colores = await page.evaluate(() => {
+    // Se espera a que termine la transición de color (180 ms) y se exige 7:1 entre texto y fondo (N15).
+    await page.waitForTimeout(500);
+    const par = await page.evaluate(() => {
       const st = getComputedStyle(document.body);
-      return { bg: st.backgroundColor, color: st.color };
+      return [st.color, st.backgroundColor];
     });
-    colores.bg !== colores.color ? s.ok(`texto y fondo distintos (${colores.color} sobre ${colores.bg})`) : s.mal('texto y fondo iguales');
+    const lum = (rgb) => {
+      const c = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => Number(v) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const [a, b] = par.map(lum).sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05);
+    ratio >= 7 ? s.ok(`texto sobre fondo ${ratio.toFixed(2)}:1 después de cambiar de tema (${par[0]} sobre ${par[1]})`) : s.mal(`texto sobre fondo ${ratio.toFixed(2)}:1 (${par[0]} sobre ${par[1]})`);
     errores.length === 0 ? s.ok('sin errores de JavaScript') : s.mal(errores.join('\n'));
     await page.close();
   }

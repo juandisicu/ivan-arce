@@ -33,7 +33,8 @@ export function levantarPreview(port) {
   });
   let base = `http://127.0.0.1:${port}`;
   const leer = (chunk) => {
-    const m = chunk.toString().match(/URL:\s*(http:\/\/127\.0\.0\.1:\d+)/);
+    // "URL: http://..." o "already running at http://..." (Astro 7 deja un solo preview por proyecto).
+    const m = chunk.toString().match(/(?:URL:|running at)\s*(http:\/\/[^\s]+?:\d+)/);
     if (m) base = m[1];
   };
   server.stdout.on('data', leer);
@@ -52,6 +53,8 @@ export function levantarPreview(port) {
       throw new Error('astro preview no arrancó');
     },
     parar() {
+      // Astro 7 puede dejar el preview corriendo de fondo, aparte de la shell: se apaga con su propio comando.
+      spawnSync('npx astro preview stop', { shell: true, stdio: 'ignore' });
       // spawnSync: el apagado termina antes de que la prueba haga process.exit.
       if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(server.pid), '/t', '/f'], { stdio: 'ignore' });
       else {

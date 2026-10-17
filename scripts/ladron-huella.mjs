@@ -1,5 +1,5 @@
 // Huella del código que revisa el ladrón (plan, sección 6).
-// Es un sha256 de cada archivo cambiado (ruta + contenido), sin docs/. La puerta la recalcula:
+// Es un sha256 de cada archivo cambiado (ruta + contenido), sin docs/seguridad/ (donde va el propio reporte). La puerta la recalcula:
 // si el código cambió después del reporte, la huella no coincide, aunque se toque el reporte.
 //
 // Uso: npm run ladron:huella   (imprime la huella de los cambios sin commit, para el reporte)
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 // execFileSync con argumentos separados: un nombre de archivo raro no se interpreta como comando.
 const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'buffer', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
 const lines = (buf) => buf.toString('utf8').split('\n').map((l) => l.trim()).filter(Boolean);
-const fuera = (p) => p.startsWith('docs/');
+const fuera = (p) => p.startsWith('docs/seguridad/');
 // Mismo resultado con LF o CRLF (Git en Windows convierte los finales de línea).
 const norm = (buf) => Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
 
@@ -38,16 +38,21 @@ export function huellaPendiente(root) {
   });
 }
 
-// El último commit (lo que se está por subir): mismos archivos y contenidos que se revisaron antes del commit.
-export function huellaUltimoCommit(root) {
-  const paths = lines(git(['diff', '--name-only', 'HEAD~1', 'HEAD'], root));
+// Un commit ya hecho (lo que se está por subir): mismos archivos y contenidos que se revisaron antes de ese commit.
+export function huellaCommit(root, rev = 'HEAD') {
+  const paths = lines(git(['diff', '--name-only', `${rev}~1`, rev], root));
   return calcular(paths, (p) => {
     try {
-      return git(['cat-file', '-p', `HEAD:${p}`], root);
+      return git(['cat-file', '-p', `${rev}:${p}`], root);
     } catch {
       return null;
     }
   });
+}
+
+// Commits que todavía no están en ningún remoto.
+export function commitsSinSubir(root) {
+  return lines(git(['rev-list', 'HEAD', '--not', '--remotes'], root));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

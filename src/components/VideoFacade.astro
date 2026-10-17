@@ -75,21 +75,21 @@ const page = videoPageUrl(id);
   .error {
     z-index: 1;
   }
-  /* El ícono va siempre claro sobre un círculo oscuro: los fotogramas son oscuros en los dos temas (N4). */
+  /* El ícono va siempre claro sobre un círculo oscuro, en los dos temas (tokens --play-*). */
   .play {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    color: #ede4d3;
+    color: var(--play-ink);
   }
   .play svg {
-    background: rgba(15, 14, 12, 0.55);
+    background: var(--play-disc);
     border-radius: 50%;
     transition: background-color var(--ease);
   }
   .facade-link:hover .play svg {
-    background: rgba(15, 14, 12, 0.8);
+    background: var(--play-disc-hover);
   }
   .status {
     position: absolute;

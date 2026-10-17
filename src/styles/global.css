@@ -73,6 +73,11 @@ a:hover {
   color: var(--ink);
 }
 
+/* El atributo hidden gana siempre, aunque la clase defina display (por ejemplo .btn). */
+[hidden] {
+  display: none !important;
+}
+
 /* <picture> (AVIF + WebP) ocupa todo su contenedor; los estilos de recorte van sobre el <img>.
    (display: contents rompía la grilla de fotogramas.) */
 picture {

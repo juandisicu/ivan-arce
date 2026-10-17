@@ -1,8 +1,11 @@
 #!/bin/sh
-# Secretos (plan, sección 6): secretlint sobre los archivos del commit.
+# 1) Secretos (plan, sección 6): secretlint sobre los archivos del commit.
 files=$(git diff --cached --name-only --diff-filter=ACM)
-[ -z "$files" ] && exit 0
-echo "$files" | tr '\n' '\0' | xargs -0 npx --no-install secretlint --maskSecrets || {
-  echo "secretlint encontró posibles secretos. Commit detenido."
-  exit 1
-}
+if [ -n "$files" ]; then
+  echo "$files" | tr '\n' '\0' | xargs -0 npx --no-install secretlint --maskSecrets || {
+    echo "secretlint encontró posibles secretos. Commit detenido."
+    exit 1
+  }
+fi
+# 2) Puerta del ladrón: reporte limpio y con la huella del código que se commitea.
+node scripts/hooks/puerta-git.mjs commit || exit 1

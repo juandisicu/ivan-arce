@@ -17,7 +17,8 @@ const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.spli
 
 {
   variant === 'button' ? (
-    <a class="btn" href="/contact/" data-mail data-m={encoded} data-s={CONTACT_SUBJECT}>
+    // En /contact/ sin JavaScript el botón llevaría a la misma página: se oculta hasta que el script lo arma.
+    <a class="btn" href="/contact/" data-mail data-m={encoded} data-s={CONTACT_SUBJECT} hidden={enContacto}>
       Write to Ivan
     </a>
   ) : (
@@ -94,6 +95,7 @@ const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.spli
 
   document.querySelectorAll<HTMLAnchorElement>('[data-mail]').forEach((a) => {
     a.href = mailto(a);
+    a.hidden = false;
   });
 
   document.querySelectorAll<HTMLAnchorElement>('[data-mail-text]').forEach((a) => {

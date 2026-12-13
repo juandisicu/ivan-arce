@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Portrait from '../components/Portrait.astro';
 import EmailLink from '../components/EmailLink.astro';
-import { SOCIALS } from '../config';
+import Services from '../components/Services.astro';
+import { SOCIALS, PERSON_NAME } from '../config';
 ---
 
-<Base title="About" description="TODO Ivan Arce, film director: background, way of working and selected festivals.">
+<Base title="About" description="Ivan Perea Arce, filmmaker and photographer from Mexico City based in Toronto. Camera and G&E, award-winning short films, documentaries and music videos.">
   <section class="container page">
     <div class="top">
       <Portrait size="lg" />
@@ -13,10 +14,19 @@ import { SOCIALS } from '../config';
     </div>
 
     <div class="text">
-      <p class="todo">TODO revisar: biography in English, written from Ivan's material, passed through humanizer and approved by Juan.</p>
+      <h2>{PERSON_NAME}</h2>
+      <p>
+        Ivan was born and raised in Mexico City and now lives in Toronto, where he works as a filmmaker and
+        photographer. He started taking photos at 12 and moved to video at 15, which is when he knew the audiovisual
+        world was what he wanted to do.
+      </p>
+      <p>
+        He graduated from Centennial College and works in the camera and G&amp;E departments on productions. His work
+        includes award-winning short films, documentaries and music videos. The film that made him want to be a
+        filmmaker was The Lord of the Rings.
+      </p>
 
-      <h2>How Ivan works</h2>
-      <p class="todo">TODO revisar: how Ivan works with producers, crews and actors.</p>
+      <div class="services"><Services headingId="what-we-do" /></div>
 
       <h2>Selected festivals</h2>
       <p class="todo">TODO real festivals and awards, with year.</p>
@@ -56,6 +66,9 @@ import { SOCIALS } from '../config';
   }
   .top h1 {
     margin: 0;
+  }
+  .services {
+    margin-top: var(--space-8);
   }
   .text h2 {
     margin-top: var(--space-8);

@@ -1,7 +1,7 @@
 ---
 // Correo de contacto armado en el navegador, para que los robots no lo lean del HTML (TRD sección 2).
 // En el HTML solo va la dirección invertida y en base64 (opción A aprobada por Juan); nada legible.
-// variant="button": "Write to Ivan". variant="address": el correo visible + "Copy email".
+// variant="button": "Write to us". variant="address": el correo visible + "Copy email".
 // Sin JavaScript no se muestra el correo (decisión de Juan, 17-10-2026): el botón y el aviso del pie llevan a
 // /contact/, y ahí se explica que hace falta JavaScript.
 import { CONTACT_EMAIL, CONTACT_SUBJECT } from '../config';
@@ -19,12 +19,12 @@ const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.spli
   variant === 'button' ? (
     // En /contact/ sin JavaScript el botón llevaría a la misma página: se oculta hasta que el script lo arma.
     <a class="btn" href="/contact/" data-mail data-m={encoded} data-s={CONTACT_SUBJECT} hidden={enContacto}>
-      Write to Ivan
+      Write to us
     </a>
   ) : (
     <div class="address">
       <a class="email" href={enContacto ? undefined : '/contact/'} data-mail-text data-m={encoded} data-s={CONTACT_SUBJECT}>
-        <span class="no-js">{enContacto ? "Turn on JavaScript to see Ivan's email address." : 'How to contact Ivan'}</span>
+        <span class="no-js">{enContacto ? 'Turn on JavaScript to see our email address.' : 'How to contact us'}</span>
       </a>
       <div class="actions">
         <button class="copy" type="button" data-copy hidden>
@@ -49,8 +49,16 @@ const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.spli
     font-size: var(--text-lg);
     letter-spacing: 0.06em;
     color: var(--ink);
-    overflow-wrap: anywhere;
+    /* Solo se parte después de la @ (el script pone un <wbr>), nunca a mitad del dominio (M3, ronda 5). */
+    overflow-wrap: normal;
+    word-break: normal;
     text-decoration: none;
+  }
+  @media (max-width: 479px) {
+    .email {
+      font-size: var(--text-body);
+      letter-spacing: 0.03em;
+    }
   }
   @media (min-width: 900px) {
     .email {
@@ -100,7 +108,9 @@ const encoded = Buffer.from(`${CONTACT_EMAIL.user}@${CONTACT_EMAIL.domain}`.spli
 
   document.querySelectorAll<HTMLAnchorElement>('[data-mail-text]').forEach((a) => {
     const address = decode(a);
-    a.textContent = address;
+    // Usuario, @ y punto de corte, dominio: en pantallas chicas la línea solo se parte ahí.
+    const [user, domain] = address.split('@');
+    a.replaceChildren(document.createTextNode(`${user}@`), document.createElement('wbr'), document.createTextNode(domain));
     a.href = mailto(a);
 
     const box = a.closest('.address')!;

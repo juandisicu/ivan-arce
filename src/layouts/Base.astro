@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { title, description, noCanonical = false } = Astro.props;
-const fullTitle = title === SITE_NAME ? `${SITE_NAME}, Film Director` : `${title} · ${SITE_NAME}`;
+const fullTitle = title === SITE_NAME ? `${SITE_NAME}, Filmmakers in Toronto and Mexico` : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 // Netlify define CONTEXT en el build. Solo producción se indexa; vistas previas y local llevan noindex.
 const indexable = process.env.CONTEXT === 'production';

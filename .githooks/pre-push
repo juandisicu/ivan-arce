@@ -1,3 +1,3 @@
 #!/bin/sh
 # Puerta del ladrón: cada commit que se va a subir necesita un reporte limpio con su huella.
-node scripts/hooks/puerta-git.mjs push || exit 1
+node scripts/hooks/puerta-git.mjs push "$1" || exit 1

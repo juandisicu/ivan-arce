@@ -1,0 +1,56 @@
+---
+// Lo que hace el estudio (texto de Ivan). Lista numerada, no fila de cajas con íconos (rasgo 8).
+import { SERVICES } from '../config';
+import { roman } from '../lib/format';
+
+interface Props {
+  headingId: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { headingId, headingLevel: H = 'h2' } = Astro.props;
+---
+
+<H id={headingId}>What we do</H>
+<ol class="services">
+  {
+    SERVICES.map((s, i) => (
+      <li>
+        <span class="num" aria-hidden="true">{roman(i + 1)}</span>
+        <div>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .services {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: var(--rule) solid var(--line);
+  }
+  .services li {
+    display: grid;
+    grid-template-columns: var(--space-8) 1fr;
+    gap: var(--space-4);
+    padding: var(--space-5) 0;
+    border-bottom: var(--rule) solid var(--line);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    padding-top: var(--space-1);
+  }
+  .services h3 {
+    margin: 0 0 var(--space-2);
+  }
+  .services p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+</style>

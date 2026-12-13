@@ -41,7 +41,7 @@ const facts = [
     <div class="media">
       {
         d.video ? (
-          <VideoFacade id={d.video.id} title={d.title} poster={d.cover} posterAlt={d.coverAlt} priority />
+          <VideoFacade provider={d.video.provider} id={d.video.id} title={d.title} poster={d.cover} posterAlt={d.coverAlt} priority />
         ) : (
           <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" fetchpriority="high" />
         )

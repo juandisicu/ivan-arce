@@ -1,13 +1,13 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import WorkList from '../../../components/WorkList.astro';
-import { PROJECT_TYPES, type ProjectType } from '../../../config';
+import { PROJECT_TYPES, TYPE_ORDER, type ProjectType } from '../../../config';
 import { getProjects } from '../../../lib/work';
 
 // Solo se generan páginas de tipos que tienen proyectos, para que no haya páginas vacías en el sitemap.
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return (['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[])
+  return TYPE_ORDER
     .filter((type) => projects.some((p) => p.data.type === type))
     .map((type) => ({ params: { type } }));
 }
@@ -18,7 +18,7 @@ const label = PROJECT_TYPES[type];
 const plural = label.endsWith('y') ? `${label.slice(0, -1)}ies` : `${label}s`;
 ---
 
-<Base title={`${plural} · Work`} description={`TODO ${plural} directed by Ivan Arce.`}>
+<Base title={`${plural} · Work`} description={`${plural} by Middlefilm, Mexican filmmakers working in Toronto and Mexico.`}>
   <section class="container page">
     <h1>{plural}</h1>
     <WorkList all={all} active={type} />

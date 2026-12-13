@@ -40,6 +40,8 @@
   --play-ink: #ede4d3;
   --play-disc: rgba(15, 14, 12, 0.7);
   --play-disc-hover: rgba(15, 14, 12, 0.85);
+  /* Velo de la portada sobre el video de fondo: el texto (--play-ink) llega a 7:1 aun sobre un fotograma blanco. */
+  --hero-scrim: rgba(15, 14, 12, 0.78);
 
   --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --font-body: 'EB Garamond', Garamond, Georgia, serif;

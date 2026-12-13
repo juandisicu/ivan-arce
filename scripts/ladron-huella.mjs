@@ -29,7 +29,7 @@ function calcular(paths, leer) {
 // Cambios sin commit (lo que se está por commitear): archivos distintos de HEAD más los nuevos.
 export function huellaPendiente(root) {
   const nuevos = lines(git(['ls-files', '--others', '--exclude-standard'], root));
-  const paths = [...lines(git(['diff', '--name-only', 'HEAD'], root)), ...nuevos];
+  const paths = [...lines(git(['diff', '--no-renames', '--name-only', 'HEAD'], root)), ...nuevos];
   // Lo que va a quedar en el commit: archivos del índice y nuevos. Un archivo sacado del índice
   // (git rm --cached) cuenta como borrado aunque siga en el disco, igual que en huellaCommit.
   const enCommit = new Set([...lines(git(['ls-files'], root)), ...nuevos]);
@@ -39,9 +39,23 @@ export function huellaPendiente(root) {
   });
 }
 
+// Lo preparado para el commit (el índice), no el disco: es lo que el hook pre-commit tiene que revisar.
+// Si en el disco queda otra versión, el commit guarda la del índice y esa es la que cuenta.
+// Da lo mismo que huellaPendiente cuando todo lo cambiado está preparado con git add.
+export function huellaIndice(root) {
+  const paths = lines(git(['diff', '--cached', '--no-renames', '--name-only', 'HEAD'], root));
+  return calcular(paths, (p) => {
+    try {
+      return git(['cat-file', '-p', `:${p}`], root);
+    } catch {
+      return null;
+    }
+  });
+}
+
 // Un commit ya hecho (lo que se está por subir): mismos archivos y contenidos que se revisaron antes de ese commit.
 export function huellaCommit(root, rev = 'HEAD') {
-  const paths = lines(git(['diff', '--name-only', `${rev}~1`, rev], root));
+  const paths = lines(git(['diff', '--no-renames', '--name-only', `${rev}~1`, rev], root));
   return calcular(paths, (p) => {
     try {
       return git(['cat-file', '-p', `${rev}:${p}`], root);
@@ -51,9 +65,34 @@ export function huellaCommit(root, rev = 'HEAD') {
   });
 }
 
-// Commits que todavía no están en ningún remoto.
-export function commitsSinSubir(root) {
-  return lines(git(['rev-list', 'HEAD', '--not', '--remotes'], root));
+// Commits alcanzables desde las puntas dadas que todavía no están en el remoto.
+// Por defecto la rama actual; el hook pre-push pasa los commits que de verdad se suben y el remoto destino.
+// remoto: undefined = cualquier remoto (hook de Claude); null = ninguno, se revisa todo (push a una URL suelta);
+// nombre = solo las ramas de ese remoto, así un commit en refs/remotes/<otro>/ no se salta la revisión.
+export function commitsSinSubir(root, puntas = ['HEAD'], remoto) {
+  if (puntas.length === 0) return [];
+  for (const p of puntas) if (!/^(HEAD|[0-9a-f]{40}|[0-9a-f]{64})$/.test(p)) throw new Error(`punta inválida "${p}"`);
+  if (remoto === null) return lines(git(['rev-list', ...puntas], root));
+  if (remoto === undefined) return lines(git(['rev-list', ...puntas, '--not', '--remotes'], root));
+  if (!remotoValido(root, remoto)) throw new Error(`remoto inválido "${remoto}"`);
+  return lines(git(['rev-list', ...puntas, '--not', `--remotes=${remoto}`], root));
+}
+
+// Nombre de remoto aceptable: sin comodines ni barras, y configurado en este repo.
+export function remotoValido(root, remoto) {
+  return /^[A-Za-z0-9._-]+$/.test(remoto) && !remoto.startsWith('-') && lines(git(['remote'], root)).includes(remoto);
+}
+
+// Lee la entrada estándar del hook pre-push: "<ref local> <sha local> <ref remota> <sha remota>" por línea.
+// Devuelve los sha locales que se suben (los borrados de rama, sha de ceros, no suben nada).
+export function puntasPrePush(texto) {
+  const puntas = [];
+  for (const linea of texto.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const partes = linea.split(/\s+/);
+    if (partes.length !== 4 || !/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(partes[1])) throw new Error(`línea de pre-push inválida "${linea}"`);
+    if (!/^0+$/.test(partes[1])) puntas.push(partes[1]);
+  }
+  return puntas;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

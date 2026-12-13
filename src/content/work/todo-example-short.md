@@ -11,7 +11,7 @@ video: { provider: "vimeo", id: "76979871" }
 runtime: "12 min"
 production: "TODO production company"
 credits:
-  - { role: "Director", name: "Ivan Arce" }
+  - { role: "Director", name: "Ivan Perea Arce" }
   - { role: "Cinematography", name: "TODO name" }
   - { role: "Editing", name: "TODO name" }
   - { role: "Music", name: "TODO name" }

@@ -3,9 +3,11 @@
 // solo carga al hacer clic. Sin JavaScript es un enlace a la página del video.
 import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
-import { videoEmbedUrl, videoPageUrl } from '../lib/format';
+import { providerName, videoEmbedUrl, videoPageUrl } from '../lib/format';
+import type { VideoProvider } from '../config';
 
 interface Props {
+  provider?: VideoProvider;
   id: string;
   title: string;
   poster: ImageMetadata;
@@ -13,11 +15,11 @@ interface Props {
   priority?: boolean;
 }
 
-const { id, title, poster, posterAlt, priority = false } = Astro.props;
-const page = videoPageUrl(id);
+const { provider = 'vimeo', id, title, poster, posterAlt, priority = false } = Astro.props;
+const page = videoPageUrl(provider, id);
 ---
 
-<div class="facade" data-video-facade data-embed={videoEmbedUrl(id)} data-title={title} data-state="idle">
+<div class="facade" data-video-facade data-embed={videoEmbedUrl(provider, id)} data-provider={provider} data-title={title} data-state="idle">
   <a class="facade-link" href={page} rel="noopener">
     <Picture
       src={poster}
@@ -39,7 +41,7 @@ const page = videoPageUrl(id);
   </a>
   <p class="status" data-status role="status" aria-live="polite"></p>
   <p class="error" data-error hidden>
-    The video couldn't load. <a href={page} rel="noopener">Watch it on Vimeo</a>.
+    The video couldn't load. <a href={page} rel="noopener">Watch it on {providerName(provider)}</a>.
   </p>
 </div>
 
@@ -126,7 +128,9 @@ const page = videoPageUrl(id);
     status.textContent = 'Loading';
 
     const iframe = document.createElement('iframe');
-    iframe.src = facade.dataset.embed!;
+    const youtube = facade.dataset.provider === 'youtube';
+    // YouTube necesita saber el origen de la página para mandar sus mensajes.
+    iframe.src = youtube ? `${facade.dataset.embed}&origin=${encodeURIComponent(location.origin)}` : facade.dataset.embed!;
     iframe.title = facade.dataset.title!;
     iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     iframe.allowFullscreen = true;
@@ -152,13 +156,18 @@ const page = videoPageUrl(id);
       window.removeEventListener('message', onMessage);
     };
     window.addEventListener('message', onMessage);
+    // YouTube solo manda mensajes si la página le avisa que escucha (API de iframes de YouTube).
+    if (youtube)
+      iframe.addEventListener('load', () =>
+        iframe.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), origin),
+      );
     setTimeout(fail, TIMEOUT_MS);
     facade.appendChild(iframe);
   }
 
   document.querySelectorAll<HTMLElement>('[data-video-facade]').forEach((facade) => {
     facade.querySelector('.facade-link')!.addEventListener('click', (e) => {
-      // Si el reproductor ya falló, el clic sigue el enlace a Vimeo en vez de quedar muerto (N3).
+      // Si el reproductor ya falló, el clic sigue el enlace a la página del video en vez de quedar muerto (N3).
       if (facade.dataset.state === 'error') return;
       e.preventDefault();
       start(facade);

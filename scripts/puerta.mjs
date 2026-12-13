@@ -10,10 +10,13 @@
 //   Revisado: 3f2a...
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { commitsSinSubir, huellaCommit, huellaPendiente } from './ladron-huella.mjs';
+import { commitsSinSubir, huellaCommit, huellaIndice, huellaPendiente } from './ladron-huella.mjs';
 
 // Devuelve el motivo del bloqueo, o null si puede pasar. Cualquier excepción la trata quien llama: bloquea.
-export function revisarPuerta(root, { commit = false, push = false }) {
+// indice: el hook pre-commit de Git revisa lo preparado (git add), no el disco.
+// puntas: el hook pre-push de Git pasa los commits que se suben (de su entrada estándar), no la rama actual.
+// remoto: el hook pre-push pasa el remoto destino; solo sus ramas cuentan como ya revisadas (ver commitsSinSubir).
+export function revisarPuerta(root, { commit = false, push = false, indice = false, puntas, remoto } = {}) {
   const dir = join(root, 'docs', 'seguridad');
   const leer = (f) => {
     const texto = readFileSync(join(dir, f), 'utf8');
@@ -37,13 +40,13 @@ export function revisarPuerta(root, { commit = false, push = false }) {
     if (ultimo.graves === null) return `${ultimo.f} no tiene la línea "Hallazgos: criticos=N altos=N medios=N".`;
     if (ultimo.graves > 0) return `${ultimo.f} tiene hallazgos críticos, altos o medios. Entra el policía.`;
     if (!ultimo.huella) return `${ultimo.f} no tiene la línea "Revisado: <huella>" (npm run ladron:huella).`;
-    if (huellaPendiente(root) !== ultimo.huella)
+    if ((indice ? huellaIndice(root) : huellaPendiente(root)) !== ultimo.huella)
       return `el código cambió después de ${ultimo.f} (huella distinta). El ladrón tiene que revisar de nuevo.`;
   }
 
   if (push) {
     const limpias = new Set(reportes.filter((r) => r.graves === 0 && r.huella).map((r) => r.huella));
-    for (const rev of commitsSinSubir(root)) {
+    for (const rev of commitsSinSubir(root, puntas, remoto)) {
       if (!limpias.has(huellaCommit(root, rev)))
         return `el commit ${rev.slice(0, 7)} no tiene un reporte limpio del ladrón con su huella.`;
     }

@@ -3,7 +3,7 @@
 // (/work/ y /work/type/<tipo>/), así funciona sin JavaScript y "atrás" vuelve al mismo filtro.
 import type { CollectionEntry } from 'astro:content';
 import ProjectCard from './ProjectCard.astro';
-import { PROJECT_TYPES, type ProjectType } from '../config';
+import { PROJECT_TYPES, TYPE_ORDER, type ProjectType } from '../config';
 
 interface Props {
   all: CollectionEntry<'work'>[];
@@ -15,7 +15,7 @@ const shown = active ? all.filter((p) => p.data.type === active) : all;
 const filters: { href: string; label: string; type?: ProjectType }[] = [
   { href: '/work/', label: 'All' },
   // Solo los tipos que tienen proyectos (decisión de Juan, 16-10-2026).
-  ...(['short-film', 'commercial', 'music-video', 'documentary'] as ProjectType[])
+  ...TYPE_ORDER
     .filter((t) => all.some((p) => p.data.type === t))
     .map((t) => ({
     href: `/work/type/${t}/`,

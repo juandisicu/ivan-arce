@@ -4,20 +4,35 @@ import VideoFacade from '../components/VideoFacade.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Portrait from '../components/Portrait.astro';
 import EmailLink from '../components/EmailLink.astro';
-import { SITE_NAME, TAGLINE, REEL } from '../config';
+import HeroVideo from '../components/HeroVideo.astro';
+import Services from '../components/Services.astro';
+import { SITE_NAME, TAGLINE, SUBLINE, REEL, PERSON_NAME } from '../config';
 import { getProjects } from '../lib/work';
 
 const all = await getProjects();
 const featured = all.filter((p) => p.data.featured).slice(0, 6);
 ---
 
-<Base title={SITE_NAME} description="TODO Ivan Arce is a film director. Short films, commercials and music videos.">
-  <section class="hero container">
-    <h1 class="name">{SITE_NAME}</h1>
-    <p class="tagline">{TAGLINE}</p>
-    <div class="reel">
-      <VideoFacade {...REEL} priority />
+<Base
+  title={SITE_NAME}
+  description="Middlefilm: Mexican filmmakers in Toronto and Mexico. We write, direct and shoot short films, documentaries, experimental films, music videos and live concerts."
+>
+  <section class="hero">
+    <HeroVideo />
+    <div class="hero-text container">
+      <h1 class="name">{SITE_NAME}</h1>
+      <p class="tagline">{TAGLINE}</p>
+      <p class="subline">{SUBLINE}</p>
     </div>
+  </section>
+
+  <section class="container block reel" aria-labelledby="reel">
+    <h2 id="reel">Demo reel</h2>
+    <VideoFacade {...REEL} />
+  </section>
+
+  <section class="container block" aria-labelledby="services">
+    <Services headingId="services" />
   </section>
 
   <section class="container block" aria-labelledby="selected">
@@ -34,30 +49,56 @@ const featured = all.filter((p) => p.data.featured).slice(0, 6);
     <Portrait size="sm" />
     <div>
       <h2 id="about">About</h2>
-      <p class="todo">TODO revisar: two or three sentences about Ivan, from his own material.</p>
+      <p>
+        {PERSON_NAME} is a filmmaker and photographer from Mexico City, based in Toronto. He has been behind a camera
+        since he was 12.
+      </p>
       <a href="/about/">More about Ivan</a>
     </div>
   </section>
 
   <section class="container block" aria-labelledby="contact">
     <h2 id="contact">Contact</h2>
-    <p>For projects, commissions and festival requests.</p>
+    <p>For short films, documentaries, music videos and live events.</p>
     <EmailLink variant="button" />
   </section>
 </Base>
 
 <style>
+  /* Portada a todo el ancho con el video detrás. El texto va siempre claro (--play-ink) sobre un velo oscuro
+     (--hero-scrim), en los dos temas: 7.8:1 en el peor caso (scripts/check-contraste.mjs). */
   .hero {
-    padding-top: var(--space-8);
+    --hero-h: 60svh;
+    position: relative;
+    min-height: var(--hero-h);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--hero-scrim);
+    pointer-events: none;
+  }
+  .hero-text {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-top: var(--space-9);
+    padding-bottom: var(--space-8);
+    color: var(--play-ink);
   }
   .name {
+    color: inherit;
     font-size: var(--text-2xl);
     letter-spacing: 0.14em;
     margin-bottom: var(--space-3);
   }
   @media (min-width: 900px) {
     .hero {
-      padding-top: var(--space-9);
+      --hero-h: 80svh;
     }
     .name {
       font-size: var(--text-4xl);
@@ -65,8 +106,10 @@ const featured = all.filter((p) => p.data.featured).slice(0, 6);
   }
   .tagline {
     font-size: var(--text-lg);
-    color: var(--ink-soft);
-    margin-bottom: var(--space-7);
+    margin-bottom: var(--space-2);
+  }
+  .subline {
+    margin: 0;
   }
   .block {
     margin-top: var(--space-9);

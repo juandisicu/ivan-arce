@@ -24,5 +24,5 @@ console.log(`
 Falta a mano, en un celular real:
   - F3: el teclado no tapa nada en Contact ni el menú abierto.
   - F5: volver desde un proyecto deja la lista de Work en la misma posición y filtro.
-  - "Write to Ivan" abre el correo del celular con el asunto "Project inquiry".`);
+  - "Write to us" abre el correo del celular con el asunto "Project inquiry".`);
 s.fin();

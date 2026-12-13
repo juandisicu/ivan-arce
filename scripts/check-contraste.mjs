@@ -61,4 +61,22 @@ else {
     rr >= 3 ? s.ok(linea) : s.mal(linea);
   }
 }
+
+// Texto de la portada (título, frase y línea de abajo) sobre el velo del video de fondo.
+// Es texto principal: 7:1 en el peor caso (fotograma blanco) y en el mejor (negro).
+s.titulo('Texto de la portada sobre el video (los dos temas)');
+const scrim = css.match(/--hero-scrim:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/i);
+if (!ink || !scrim) s.mal('faltan --play-ink o --hero-scrim en tokens.css');
+else {
+  const [r, g, b, a] = scrim.slice(1).map(Number);
+  const sobre = (fondo) => '#' + [r, g, b].map((c) => Math.round(c * a + fondo * (1 - a)).toString(16).padStart(2, '0')).join('');
+  for (const [nombre, fondo] of [
+    ['fotograma blanco', 255],
+    ['fotograma negro', 0],
+  ]) {
+    const rr = ratio(ink, sobre(fondo));
+    const linea = `texto sobre el velo, con ${nombre}: ${rr.toFixed(2)}:1 (mínimo 7)`;
+    rr >= 7 ? s.ok(linea) : s.mal(linea);
+  }
+}
 s.fin();

@@ -26,3 +26,8 @@ Thumbs.db
 # resultados de pruebas que se regeneran en cada corrida (las capturas aprobadas se copian aparte)
 docs/capturas/paso3/
 docs/lighthouse/
+
+# Archivos de asistentes de IA (no se suben; .claude/settings.json queda solo en el PC)
+CLAUDE.md
+AGENTS.md
+.claude/

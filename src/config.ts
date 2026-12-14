@@ -32,9 +32,6 @@ export const REEL = {
   posterAlt: 'TODO still from the demo reel',
 };
 
-// Video de fondo de la portada (YouTube, silenciado y en bucle). Ivan dio permiso de usarlo.
-export const HERO_VIDEO = { provider: 'youtube' as VideoProvider, id: 'zvdICG4u8WA' };
-
 // Solo se muestran las redes que tengan URL.
 export const SOCIALS: { label: string; url: string }[] = [
   { label: 'Instagram', url: 'https://www.instagram.com/middlephotho/' },

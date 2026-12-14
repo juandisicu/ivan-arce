@@ -17,12 +17,14 @@ const featured = all.filter((p) => p.data.featured).slice(0, 6);
   title={SITE_NAME}
   description="Middlefilm: Mexican filmmakers in Toronto and Mexico. We write, direct and shoot short films, documentaries, experimental films, music videos and live concerts."
 >
-  <section class="hero">
-    <HeroVideo />
-    <div class="hero-text container">
-      <h1 class="name">{SITE_NAME}</h1>
-      <p class="tagline">{TAGLINE}</p>
-      <p class="subline">{SUBLINE}</p>
+  <section class="hero" data-hero>
+    <div class="hero-stage">
+      <HeroVideo />
+      <div class="hero-text container">
+        <h1 class="name">{SITE_NAME}</h1>
+        <p class="tagline">{TAGLINE}</p>
+        <p class="subline">{SUBLINE}</p>
+      </div>
     </div>
   </section>
 
@@ -66,16 +68,34 @@ const featured = all.filter((p) => p.data.featured).slice(0, 6);
 
 <style>
   /* Portada a todo el ancho con el video detrás. El texto va siempre claro (--play-ink) sobre un velo oscuro
-     (--hero-scrim), en los dos temas: 7.8:1 en el peor caso (scripts/check-contraste.mjs). */
+     (--hero-scrim), en los dos temas: 7.8:1 en el peor caso (scripts/check-contraste.mjs).
+     Sin la clase `motion` (sin JavaScript, "reducir movimiento" o ahorro de datos) es un bloque fijo con la imagen.
+     Con `motion` la sección mide 220svh y el bloque se queda pegado arriba (100svh) mientras el scroll mueve el video. */
   .hero {
     --hero-h: 60svh;
+    position: relative;
+  }
+  .hero-stage {
     position: relative;
     min-height: var(--hero-h);
     display: flex;
     align-items: flex-end;
     overflow: hidden;
   }
-  .hero::after {
+  :global(html.motion) .hero {
+    height: 220svh;
+  }
+  :global(html.motion) .hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+  }
+  /* Al cargar, la cabecera (64 px, no fija) empuja el bloque hacia abajo: el texto deja ese espacio extra. */
+  :global(html.motion) .hero-text {
+    padding-bottom: var(--space-10);
+  }
+  .hero-stage::after {
     content: '';
     position: absolute;
     inset: 0;

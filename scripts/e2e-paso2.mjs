@@ -30,7 +30,6 @@ const mal = (m) => {
 const isVimeo = (url) => /(^|\.)vimeo(cdn)?\.com$/.test(new URL(url).hostname);
 const isYouTube = (url) => /(^|\.)(youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com)$/.test(new URL(url).hostname);
 const REEL_ID = 'XsbeoTu6CYA';
-const FONDO_ID = 'zvdICG4u8WA';
 
 try {
   if (preview) await preview.listo();
@@ -73,27 +72,54 @@ try {
     await page.close();
   }
 
-  console.log('Portada: el reel de YouTube carga al clic; el fondo entra después de cargar la página');
+  console.log('Portada: el reel de YouTube carga al clic; el fondo es un video local que se mueve con el scroll');
   {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const reel = [];
-    const fondo = [];
     page.on('request', (r) => {
-      if (!isYouTube(r.url())) return;
-      if (r.url().includes(REEL_ID)) reel.push(r.url());
-      if (r.url().includes(FONDO_ID)) fondo.push(r.url());
+      if (isYouTube(r.url()) && r.url().includes(REEL_ID)) reel.push(r.url());
     });
     await page.goto(BASE + '/', { waitUntil: 'load' });
     const html = await (await fetch(BASE + '/')).text();
-    !/<iframe/i.test(html)
-      ? ok('el HTML no trae ningún iframe: el fondo entra con JavaScript después de cargar')
-      : mal('el HTML ya trae un iframe');
-    await page.waitForSelector('[data-hero-video] iframe', { state: 'attached', timeout: 6000 }).catch(() => null);
-    const src = await page.getAttribute('[data-hero-video] iframe', 'src').catch(() => null);
-    src && src.includes(`youtube-nocookie.com/embed/${FONDO_ID}`) && src.includes('mute=1') && src.includes('loop=1')
-      ? ok('el fondo entra después de cargar, silenciado y en bucle')
-      : mal(`el fondo no entró bien (src: ${src})`);
-    (await page.getAttribute('[data-hero-video] iframe', 'tabindex')) === '-1' ? ok('el fondo no se enfoca con Tab') : mal('el fondo se puede enfocar');
+    !/<iframe/i.test(html) && !/<video/i.test(html)
+      ? ok('el HTML no trae iframe ni video: el fondo entra con JavaScript después de cargar')
+      : mal('el HTML ya trae un iframe o un video');
+    /<img[^>]*class="hero-media"/.test(html) && /<source[^>]*image\/avif/.test(html)
+      ? ok('el HTML trae la imagen fija del fondo (AVIF/WebP)')
+      : mal('el HTML no trae la imagen fija del fondo');
+    await page.waitForSelector('[data-hero-video] video', { state: 'attached', timeout: 6000 }).catch(() => null);
+    const src = await page.getAttribute('[data-hero-video] video', 'src').catch(() => null);
+    src === '/media/scroll-1920.mp4' ? ok('a 1440 px entra el video de 1920 después de cargar') : mal(`el video no entró bien (src: ${src})`);
+    const attrs = await page.evaluate(() => {
+      const v = document.querySelector('[data-hero-video] video');
+      return v && { muted: v.muted, autoplay: v.autoplay, controls: v.controls, tab: v.tabIndex };
+    });
+    attrs && attrs.muted && !attrs.autoplay && !attrs.controls && attrs.tab === -1
+      ? ok('el video va sin sonido, sin autoplay, sin controles y no se enfoca con Tab')
+      : mal(`atributos del video inesperados: ${JSON.stringify(attrs)}`);
+    const decodifica = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"') !== '');
+    if (!decodifica) {
+      console.log('  omitida: este navegador no decodifica H.264; no se prueba currentTime con el scroll');
+    } else {
+      await page.waitForSelector('[data-hero-video] video.ready', { timeout: 10000 }).catch(() => null);
+      const t0 = await page.evaluate(() => document.querySelector('[data-hero-video] video').currentTime);
+      const span = await page.evaluate(() => document.querySelector('[data-hero]').offsetHeight - innerHeight);
+      await page.evaluate((y) => window.scrollTo(0, y), Math.round(span / 2));
+      await page.waitForTimeout(1500);
+      const t1 = await page.evaluate(() => document.querySelector('[data-hero-video] video').currentTime);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(1500);
+      const t2 = await page.evaluate(() => document.querySelector('[data-hero-video] video').currentTime);
+      t0 < 0.1 && t1 > 3 && t1 < 7 && t2 < 0.1
+        ? ok(`el scroll mueve el video: ${t0.toFixed(2)} s arriba, ${t1.toFixed(2)} s a la mitad, ${t2.toFixed(2)} s al volver`)
+        : mal(`el scroll no movió bien el video (arriba ${t0}, mitad ${t1}, al volver ${t2})`);
+      const pegado = await page.evaluate(() => {
+        window.scrollTo(0, document.querySelector('[data-hero]').offsetHeight / 2);
+        return Math.round(document.querySelector('.hero-stage').getBoundingClientRect().top);
+      });
+      pegado === 0 ? ok('el bloque del video se queda pegado arriba durante el scroll') : mal(`el bloque no queda pegado (top: ${pegado})`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
     reel.length === 0 ? ok('0 peticiones del reel antes del clic') : mal(`${reel.length} peticiones del reel antes del clic`);
     await page.click('[data-video-facade] .facade-link');
     await page.waitForSelector('[data-video-facade] iframe', { state: 'attached', timeout: 5000 });
@@ -103,61 +129,31 @@ try {
       : mal(`el reel no pidió bien el reproductor (src: ${reelSrc})`);
     await page.close();
 
-    // M1 y M2 (ronda 5): con un reproductor falso que imita los mensajes de YouTube.
-    // "responde": avisa "reproduciendo" al recibir "listening" y guarda los comandos que recibe.
-    // "mudo": nunca avisa (autoplay bloqueado, error o consentimiento).
-    const falso = (responde) => `<!doctype html><body style="background:red"><script>
-      window.cmds = [];
-      addEventListener('message', (e) => {
-        const d = JSON.parse(e.data);
-        if (d.event === 'listening' && ${responde}) parent.postMessage(JSON.stringify({ event: 'onStateChange', info: 1 }), '*');
-        if (d.event === 'command') { window.cmds.push(d.func); parent.postMessage(JSON.stringify({ event: 'onStateChange', info: d.func === 'pauseVideo' ? 2 : 1 }), '*'); }
-      });
-    </script></body>`;
-    for (const responde of [true, false]) {
-      const p2 = await browser.newPage();
-      await p2.route((url) => isYouTube(url.href) && url.href.includes(FONDO_ID), (route) =>
-        route.fulfill({ status: 200, contentType: 'text/html', body: falso(responde) }),
-      );
-      await p2.goto(BASE + '/', { waitUntil: 'load' });
-      await p2.waitForSelector('[data-hero-video] iframe', { state: 'attached', timeout: 6000 }).catch(() => null);
-      if (responde) {
-        await p2.waitForSelector('[data-hero-video] iframe.playing', { timeout: 5000 }).catch(() => null);
-        (await p2.locator('[data-hero-video] iframe.playing').count()) === 1
-          ? ok('el fondo se muestra cuando el reproductor avisa que reproduce')
-          : mal('el fondo no se mostró con el reproductor reproduciendo');
-        (await p2.isVisible('[data-hero-toggle]')) ? ok('hay botón para pausar el fondo') : mal('no aparece el botón de pausa');
-        await p2.click('[data-hero-toggle]');
-        await p2.waitForTimeout(300);
-        const cmds = await p2.frameLocator('[data-hero-video] iframe').locator('body').evaluate(() => window.cmds);
-        const etiqueta = await p2.textContent('[data-hero-toggle]');
-        cmds.includes('pauseVideo') && etiqueta === 'Play video' && (await p2.getAttribute('[data-hero-toggle]', 'aria-pressed')) === 'true'
-          ? ok('el botón pausa el fondo y cambia a "Play video"')
-          : mal(`el botón no pausó (comandos: ${cmds}, texto: ${etiqueta})`);
-        await p2.click('[data-hero-toggle]');
-        await p2.waitForTimeout(300);
-        const cmds2 = await p2.frameLocator('[data-hero-video] iframe').locator('body').evaluate(() => window.cmds);
-        cmds2.at(-1) === 'playVideo' ? ok('el botón vuelve a reproducir el fondo') : mal('el botón no volvió a reproducir');
-      } else {
-        await p2.waitForTimeout(2000);
-        (await p2.locator('[data-hero-video] iframe.playing').count()) === 0
-          ? ok('si el reproductor no avisa, el fondo sigue oculto')
-          : mal('el fondo se mostró sin que el reproductor reproduzca');
-        await p2.waitForFunction(() => !document.querySelector('[data-hero-video] iframe'), null, { timeout: 12000 }).then(
-          () => ok('si no reproduce en 10 s, el fondo se quita'),
-          () => mal('el fondo que no reproduce no se quitó'),
-        );
-        (await p2.isHidden('[data-hero-toggle]')) ? ok('sin video no se muestra el botón de pausa') : mal('el botón de pausa quedó sin video');
-      }
-      await p2.close();
-    }
+    const movil = await browser.newPage({ viewport: { width: 360, height: 780 } });
+    await movil.goto(BASE + '/', { waitUntil: 'load' });
+    await movil.waitForSelector('[data-hero-video] video', { state: 'attached', timeout: 6000 }).catch(() => null);
+    const srcMovil = await movil.getAttribute('[data-hero-video] video', 'src').catch(() => null);
+    srcMovil === '/media/scroll-1280.mp4' ? ok('a 360 px entra el video de 1280') : mal(`a 360 px el video no es el de 1280 (src: ${srcMovil})`);
+    await movil.close();
+
+    const roto = await browser.newPage();
+    await roto.route('**/media/*.mp4', (route) => route.abort());
+    await roto.goto(BASE + '/', { waitUntil: 'load' });
+    await roto.waitForTimeout(3500);
+    (await roto.locator('[data-hero-video] video').count()) === 0 && (await roto.isVisible('[data-hero-video] img'))
+      ? ok('si el video no carga, se quita y queda la imagen fija')
+      : mal('con el video bloqueado no quedó solo la imagen fija');
+    await roto.close();
 
     const quieta = await browser.newPage({ reducedMotion: 'reduce' });
+    const pedidos = [];
+    quieta.on('request', (r) => r.url().includes('/media/') && pedidos.push(r.url()));
     await quieta.goto(BASE + '/', { waitUntil: 'load' });
     await quieta.waitForTimeout(3500);
-    (await quieta.locator('[data-hero-video] iframe').count()) === 0
-      ? ok('con "reducir movimiento" el fondo no carga')
-      : mal('con "reducir movimiento" el fondo igual carga');
+    const alto = await quieta.evaluate(() => document.querySelector('[data-hero]').offsetHeight <= innerHeight);
+    (await quieta.locator('[data-hero-video] video').count()) === 0 && pedidos.length === 0 && alto
+      ? ok('con "reducir movimiento" no se pide el video, queda la imagen fija y la portada no se alarga')
+      : mal(`con "reducir movimiento" algo se movió (videos: ${pedidos.length}, portada corta: ${alto})`);
     await quieta.close();
 
     const bloqueada = await browser.newPage();

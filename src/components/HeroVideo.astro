@@ -1,19 +1,27 @@
 ---
-// Video de fondo de la portada (pedido de Juan, 2026-12-13): YouTube embebido, silenciado y en bucle.
-// - Entra después de que la página terminó de cargar, para no frenar la carga.
-// - No carga con "reducir movimiento" ni con ahorro de datos. Sin JavaScript queda el fondo liso.
-// - Solo se muestra cuando YouTube avisa que está reproduciendo; si no avisa a tiempo (autoplay bloqueado,
-//   error, consentimiento), se quita y queda el fondo liso (M2, ronda 5).
-// - Botón para pausarlo y volver a reproducirlo (WCAG 2.2.2; M1, ronda 5). La pausa se recuerda en la sesión.
-// El video es decorativo: no se enfoca, no recibe clics y los lectores de pantalla lo saltan.
-import { backgroundEmbedUrl } from '../lib/format';
-import { HERO_VIDEO } from '../config';
-
-const embed = backgroundEmbedUrl(HERO_VIDEO.provider, HERO_VIDEO.id);
+// Fondo de la portada (decisión de Juan, 2026-12-14): video de 10 s que avanza y retrocede con el scroll.
+// - En el HTML va solo la imagen fija (primer cuadro, AVIF/WebP). Es lo que se ve mientras carga,
+//   sin JavaScript, con "reducir movimiento" y con ahorro de datos.
+// - El video (public/media/, H.264 sin sonido, cuadro clave cada 6 cuadros) entra después de cargar la página:
+//   1280 px en celular, 1920 px en escritorio. No se reproduce solo: el scroll de la portada mueve currentTime.
+// - Como lo mueve quien hace scroll, no hace falta botón de pausa (WCAG 2.2.2 pide pausa solo si se mueve solo).
+// El fondo es decorativo: no se enfoca, no recibe clics y los lectores de pantalla lo saltan.
+import { Picture } from 'astro:assets';
+import poster from '../assets/hero/hero-poster.jpg';
 ---
 
-<div class="hero-video" data-hero-video data-embed={embed} aria-hidden="true"></div>
-<button class="hero-toggle" type="button" data-hero-toggle aria-pressed="false" hidden>Pause video</button>
+<div class="hero-video" data-hero-video aria-hidden="true">
+  <Picture
+    class="hero-media"
+    src={poster}
+    formats={['avif', 'webp']}
+    widths={[640, 1280, 1920]}
+    sizes="100vw"
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+  />
+</div>
 
 <style>
   .hero-video {
@@ -23,120 +31,86 @@ const embed = backgroundEmbedUrl(HERO_VIDEO.provider, HERO_VIDEO.id);
     background: var(--bg-2);
     pointer-events: none;
   }
-  /* El iframe cubre todo el bloque sin franjas, como object-fit: cover en 16:9. */
-  .hero-video :global(iframe) {
+  .hero-video :global(.hero-media) {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, calc(var(--hero-h) * 16 / 9));
-    height: max(100%, calc(100vw * 9 / 16));
-    transform: translate(-50%, -50%);
-    border: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* El video queda oculto hasta tener su primer cuadro; debajo se ve la imagen fija, que es el mismo cuadro. */
+  .hero-video :global(video) {
     opacity: 0;
     transition: opacity var(--ease);
   }
-  .hero-video :global(iframe.playing) {
+  .hero-video :global(video.ready) {
     opacity: 1;
-  }
-  /* Encima del velo, abajo a la derecha. Texto claro sobre el círculo oscuro de --play-disc, igual que el botón de reproducir. */
-  .hero-toggle {
-    position: absolute;
-    right: var(--space-4);
-    bottom: var(--space-4);
-    z-index: 2;
-    font-family: var(--font-display);
-    font-size: var(--text-credit);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--play-ink);
-    background: var(--play-disc);
-    border: var(--rule) solid var(--play-ink);
-    border-radius: var(--radius);
-    padding: var(--space-2) var(--space-3);
-    cursor: pointer;
-    transition: background-color var(--ease);
-  }
-  .hero-toggle:hover {
-    background: var(--play-disc-hover);
   }
 </style>
 
 <script>
-  // Tiempo máximo para que YouTube avise que reproduce; si no, el fondo se quita.
-  const TIMEOUT_MS = 10000;
-  const KEY = 'hero-video-paused';
-
   const box = document.querySelector<HTMLElement>('[data-hero-video]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
-  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-
-  let iframe: HTMLIFrameElement | null = null;
-  let origin = '';
-  let paused = sessionStorage.getItem(KEY) === '1';
-  let timer = 0;
-
-  const send = (func: string) => iframe?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), origin);
-
-  function showToggle() {
-    toggle!.hidden = false;
-    toggle!.textContent = paused ? 'Play video' : 'Pause video';
-    toggle!.setAttribute('aria-pressed', String(paused));
-  }
-
-  function giveUp() {
-    window.removeEventListener('message', onMessage);
-    iframe?.remove();
-    iframe = null;
-    toggle!.hidden = true;
-  }
-
-  // Estados del reproductor de YouTube: 1 = reproduciendo, 2 = pausado.
-  function onMessage(e: MessageEvent) {
-    if (!iframe || e.origin !== origin || e.source !== iframe.contentWindow || typeof e.data !== 'string') return;
-    let data: { event?: string; info?: unknown };
-    try {
-      data = JSON.parse(e.data);
-    } catch {
-      return;
-    }
-    const state =
-      data.event === 'onStateChange' ? data.info : data.event === 'infoDelivery' ? (data.info as { playerState?: number })?.playerState : undefined;
-    if (state === 1) {
-      clearTimeout(timer);
-      if (paused) send('pauseVideo');
-      iframe.classList.add('playing');
-      showToggle();
-    }
-  }
+  const hero = box?.closest<HTMLElement>('[data-hero]');
+  // La misma condición que pone la clase `motion` en theme-init.js (la que alarga la portada en el CSS).
+  const motion = document.documentElement.classList.contains('motion');
 
   function mount() {
-    if (!box || iframe) return;
-    iframe = document.createElement('iframe');
-    iframe.src = `${box.dataset.embed}&origin=${encodeURIComponent(location.origin)}`;
-    origin = new URL(iframe.src).origin;
-    iframe.title = '';
-    iframe.tabIndex = -1;
-    iframe.allow = 'autoplay; encrypted-media';
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    window.addEventListener('message', onMessage);
-    // YouTube solo manda su estado si la página le avisa que escucha.
-    iframe.addEventListener('load', () =>
-      iframe?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), origin),
+    if (!box || !hero) return;
+    const video = document.createElement('video');
+    video.className = 'hero-media';
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.tabIndex = -1;
+    video.disablePictureInPicture = true;
+    video.setAttribute('aria-hidden', 'true');
+    video.src = matchMedia('(min-width: 900px)').matches ? '/media/scroll-1920.mp4' : '/media/scroll-1280.mp4';
+
+    let target = 0; // segundo que pide el scroll
+    let shown = 0; // segundo suavizado que se va acercando a target
+    let raf = 0;
+    let end = 0;
+
+    // Progreso del scroll dentro de la portada: 0 arriba, 1 cuando el bloque fijo está por soltarse.
+    const progress = () => {
+      const span = hero.offsetHeight - innerHeight;
+      if (span <= 0) return 0;
+      return Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / span));
+    };
+
+    function tick() {
+      raf = 0;
+      const diff = target - shown;
+      shown = Math.abs(diff) < 0.01 ? target : shown + diff * 0.15;
+      // Un salto a la vez: si el anterior no terminó, se espera al siguiente cuadro.
+      if (!video.seeking && Math.abs(video.currentTime - shown) > 0.02) video.currentTime = shown;
+      if (shown !== target || video.seeking) raf = requestAnimationFrame(tick);
+    }
+
+    function onScroll() {
+      target = progress() * end;
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+
+    video.addEventListener(
+      'loadeddata',
+      () => {
+        // Un poco antes del final, para no caer en un cuadro negro.
+        end = Math.max(0, video.duration - 0.05);
+        video.classList.add('ready');
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        onScroll();
+      },
+      { once: true },
     );
-    timer = window.setTimeout(giveUp, TIMEOUT_MS);
-    box.appendChild(iframe);
+    // Si el video no carga, se quita y queda la imagen fija.
+    video.addEventListener('error', () => video.remove(), { once: true });
+    box.appendChild(video);
   }
 
-  toggle?.addEventListener('click', () => {
-    paused = !paused;
-    sessionStorage.setItem(KEY, paused ? '1' : '0');
-    send(paused ? 'pauseVideo' : 'playVideo');
-    showToggle();
-  });
-
-  if (box && toggle && !quiet && !saveData) {
-    const later = () => ('requestIdleCallback' in window ? requestIdleCallback(mount, { timeout: 3000 }) : setTimeout(mount, 1500));
+  if (motion) {
+    const later = () => ('requestIdleCallback' in window ? requestIdleCallback(mount, { timeout: 2000 }) : setTimeout(mount, 1000));
     if (document.readyState === 'complete') later();
     else window.addEventListener('load', later, { once: true });
   }

@@ -1,4 +1,4 @@
-// Lógica de la puerta del ladrón (plan, sección 6), compartida por el hook de Claude Code
+// Lógica de la puerta del ladrón (plan, sección 6), compartida por el hook del asistente
 // (scripts/hooks/puerta-ladron.mjs) y los hooks de Git (.githooks/pre-commit y pre-push).
 // Bloquea si:
 //   - no hay reporte del ladrón en docs/seguridad/ladron-*.md,

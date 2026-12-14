@@ -1,5 +1,5 @@
-// Puerta del ladrón como hook PreToolUse de Claude Code sobre Bash y PowerShell (plan, sección 6).
-// Solo carga cuando la sesión de Claude está abierta en esta carpeta; los hooks de Git
+// Puerta del ladrón como hook PreToolUse del asistente sobre Bash y PowerShell (plan, sección 6).
+// Solo carga cuando la sesión del asistente está abierta en esta carpeta; los hooks de Git
 // (.githooks/pre-commit y pre-push) aplican la misma puerta en cualquier caso.
 // Falla cerrado: cualquier error bloquea (exit 2), nunca deja pasar.
 import { readFileSync } from 'node:fs';

@@ -67,7 +67,7 @@ export function huellaCommit(root, rev = 'HEAD') {
 
 // Commits alcanzables desde las puntas dadas que todavía no están en el remoto.
 // Por defecto la rama actual; el hook pre-push pasa los commits que de verdad se suben y el remoto destino.
-// remoto: undefined = cualquier remoto (hook de Claude); null = ninguno, se revisa todo (push a una URL suelta);
+// remoto: undefined = cualquier remoto (hook del asistente); null = ninguno, se revisa todo (push a una URL suelta);
 // nombre = solo las ramas de ese remoto, así un commit en refs/remotes/<otro>/ no se salta la revisión.
 export function commitsSinSubir(root, puntas = ['HEAD'], remoto) {
   if (puntas.length === 0) return [];

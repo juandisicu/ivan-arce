@@ -1,5 +1,5 @@
 // Puerta del ladrón desde los hooks de Git: `node scripts/hooks/puerta-git.mjs commit|push`.
-// Corre en cualquier commit o push (terminal, VS Code o Claude), no solo en sesiones de Claude.
+// Corre en cualquier commit o push (terminal, VS Code o el asistente), no solo en sesiones del asistente.
 // Falla cerrado: cualquier error bloquea.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

@@ -21,6 +21,8 @@ const work = defineCollection({
       coverAlt: alt,
       // YouTube o Vimeo (CSP: frame-src de netlify.toml). El id solo admite letras, números, - y _ (CN-002).
       video: z.object({ provider: z.enum(['youtube', 'vimeo']), id: z.string().regex(/^[A-Za-z0-9_-]+$/) }).optional(),
+      // Botón (2026-12-14): en vez del reproductor, un botón que abre el video; el póster sigue en su columna.
+      videoButton: z.boolean().default(false),
       runtime: z.string().optional(),
       client: z.string().optional(),
       production: z.string().optional(),
@@ -29,10 +31,12 @@ const work = defineCollection({
       // year opcional (2026-12-14): la nominación al Donny Award llegó sin año.
       laurels: z.array(z.object({ festival: z.string(), year: z.number().int().optional(), award: z.string().optional() })).optional(),
       press: z.array(z.object({ outlet: z.string(), url: z.url({ protocol: /^https?$/ }), quote: z.string().optional() })).optional(),
+      // Solo enlace (2026-12-14): la tarjeta abre el video en YouTube o Vimeo y el proyecto no tiene página propia.
+      link: z.boolean().default(false),
       featured: z.boolean().default(false),
       order: z.number().optional(),
       draft: z.boolean().default(false),
-    }),
+    }).refine((d) => !d.link || d.video, { message: 'link: true needs a video', path: ['link'] }),
 });
 
 export const collections = { work };

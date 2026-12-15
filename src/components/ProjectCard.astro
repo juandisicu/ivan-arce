@@ -3,7 +3,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import { PROJECT_TYPES } from '../config';
-import { roman } from '../lib/format';
+import { roman, videoPageUrl, providerName } from '../lib/format';
 
 interface Props {
   project: CollectionEntry<'work'>;
@@ -14,17 +14,24 @@ interface Props {
 const { project, index, headingLevel = 'h3' } = Astro.props;
 const d = project.data;
 const Heading = headingLevel;
-const meta = [PROJECT_TYPES[d.type], d.year].filter(Boolean).join(' · ');
+// Solo enlace: abre el video en una pestaña nueva en vez de la página del proyecto.
+const external = d.link && d.video;
+const href = external ? videoPageUrl(d.video!.provider, d.video!.id) : `/work/${d.slug}/`;
+// Recortada a 2:3, la portada 16:9 se muestra unas 2,7 veces más ancha que la tarjeta.
+const sizes = external
+  ? '(min-width: 900px) 89vw, (min-width: 600px) 133vw, 267vw'
+  : '(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw';
+const meta = [PROJECT_TYPES[d.type], d.year, external && providerName(d.video!.provider)].filter(Boolean).join(' · ');
 ---
 
 <article class="card">
-  <a href={`/work/${d.slug}/`}>
-    <div class="frame">
-      <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" />
+  <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+    <div class:list={['frame', external && 'fill']}>
+      <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={external ? [800, 1280] : [480, 800, 1200]} sizes={sizes} />
     </div>
     <p class="num" aria-hidden="true">{roman(index)}</p>
     <Heading class="title">{d.title}</Heading>
-    <p class="meta">{meta}</p>
+    <p class="meta">{meta}{external && <span class="visually-hidden"> (opens in a new tab)</span>}</p>
   </a>
 </article>
 
@@ -45,6 +52,10 @@ const meta = [PROJECT_TYPES[d.type], d.year].filter(Boolean).join(' · ');
     height: 100%;
     object-fit: contain;
     transition: filter var(--ease);
+  }
+  /* Portada de video (16:9) recortada para llenar el marco como los pósters (Juan, 2026-12-14). */
+  .frame.fill :global(img) {
+    object-fit: cover;
   }
   .card a:hover .frame :global(img) {
     filter: brightness(1.12);

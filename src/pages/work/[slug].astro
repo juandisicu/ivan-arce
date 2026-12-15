@@ -5,11 +5,12 @@ import Base from '../../layouts/Base.astro';
 import VideoFacade from '../../components/VideoFacade.astro';
 import EmailLink from '../../components/EmailLink.astro';
 import { PROJECT_TYPES } from '../../config';
-import { roman } from '../../lib/format';
+import { roman, videoPageUrl, providerName } from '../../lib/format';
 import { getProjects } from '../../lib/work';
 
 export async function getStaticPaths() {
-  const all = await getProjects();
+  // Los proyectos de solo enlace no tienen página (2026-12-14).
+  const all = (await getProjects()).filter((p) => !p.data.link);
   return all.map((entry, i) => ({
     params: { slug: entry.data.slug },
     props: { entry, index: i + 1, next: all[(i + 1) % all.length] },
@@ -19,6 +20,8 @@ export async function getStaticPaths() {
 const { entry, index, next } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const facade = d.video && !d.videoButton;
+const showPoster = !facade;
 
 // Ficha técnica: año, duración, cliente o productora, y el equipo principal.
 const meta = [PROJECT_TYPES[d.type], d.year, d.role].filter(Boolean).join(' · ');
@@ -40,19 +43,25 @@ const facts = [
     </header>
 
     {
-      d.video && (
+      facade && d.video && (
         <div class="media">
           <VideoFacade provider={d.video.provider} id={d.video.id} title={d.title} poster={d.cover} posterAlt={d.coverAlt} priority />
         </div>
       )
     }
 
-    <!-- Sin video, el póster va en una columna al lado de la sinopsis y los créditos (2026-12-14). -->
-    <div class:list={['body', { 'with-poster': !d.video }]}>
+    <!-- Sin reproductor, el póster va en una columna al lado de la sinopsis y los créditos (2026-12-14). -->
+    <div class:list={['body', { 'with-poster': showPoster }]}>
       {
-        !d.video && (
+        showPoster && (
           <div class="poster">
             <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 400px, 100vw" loading="eager" fetchpriority="high" />
+            {/* Debajo del póster (Juan, 2026-12-14). */}
+            {d.videoButton && d.video && (
+              <a class="btn watch" href={videoPageUrl(d.video.provider, d.video.id)} target="_blank" rel="noopener noreferrer">
+                Watch on {providerName(d.video.provider)}<span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            )}
           </div>
         )
       }
@@ -155,6 +164,16 @@ const facts = [
     color: var(--ink-soft);
     font-size: var(--text-body);
     margin-bottom: var(--space-6);
+  }
+  /* Póster y botón "Watch on" apilados (Juan, 2026-12-14). */
+  .poster {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  /* Centrado bajo el póster (Juan, 2026-12-14). */
+  .watch {
+    align-self: center;
   }
   .media :global(img) {
     width: 100%;

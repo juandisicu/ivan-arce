@@ -9,7 +9,8 @@ cover: "../../assets/todo/todo-still-2.jpg"
 coverAlt: "TODO placeholder still from the music video"
 runtime: "4 min"
 client: "TODO artist"
-featured: true
+draft: true
+featured: false
 order: 3
 ---
 

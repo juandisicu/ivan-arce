@@ -12,13 +12,14 @@ const PAGES = [
   '/',
   '/work/',
   '/work/type/short-film/',
-  '/work/todo-example-short/',
-  '/work/todo-example-experimental/',
+  '/work/forwards/',
+  '/work/the-gift/',
   '/about/',
   '/contact/',
   '/no-existe/',
 ];
-const VIDEO_PAGE = '/work/todo-example-short/';
+// Ningún proyecto real tiene video todavía (2026-12-14): el reproductor se prueba con el reel de la portada (YouTube).
+const VIDEO_PAGE = '/';
 
 let fallos = 0;
 const ok = (m) => console.log(`  ok   ${m}`);
@@ -30,6 +31,7 @@ const mal = (m) => {
 const isVimeo = (url) => /(^|\.)vimeo(cdn)?\.com$/.test(new URL(url).hostname);
 const isYouTube = (url) => /(^|\.)(youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com)$/.test(new URL(url).hostname);
 const REEL_ID = 'XsbeoTu6CYA';
+const isPlayer = (url) => isVimeo(url) || isYouTube(url);
 
 try {
   if (preview) await preview.listo();
@@ -51,9 +53,9 @@ try {
   {
     const page = await browser.newPage();
     const vimeo = [];
-    page.on('request', (r) => isVimeo(r.url()) && vimeo.push(r.url()));
+    page.on('request', (r) => isPlayer(r.url()) && vimeo.push(r.url()));
     await page.goto(BASE + VIDEO_PAGE, { waitUntil: 'networkidle' });
-    vimeo.length === 0 ? ok('0 peticiones a Vimeo antes del clic') : mal(`${vimeo.length} peticiones a Vimeo antes del clic`);
+    vimeo.length === 0 ? ok('0 peticiones al reproductor antes del clic') : mal(`${vimeo.length} peticiones al reproductor antes del clic`);
     await page.click('[data-video-facade] .facade-link');
     await page.waitForSelector('[data-video-facade] iframe', { state: 'attached', timeout: 5000 });
     (await page.locator('[data-video-facade] [data-status]').textContent()) === 'Loading' ||
@@ -188,10 +190,10 @@ try {
     await page.close();
   }
 
-  console.log('Paso 2: F2, con Vimeo bloqueado aparece el mensaje propio');
+  console.log('Paso 2: F2, con el reproductor bloqueado aparece el mensaje propio');
   {
     const page = await browser.newPage();
-    await page.route((url) => isVimeo(url.href), (route) => route.abort());
+    await page.route((url) => isPlayer(url.href), (route) => route.abort());
     await page.goto(BASE + VIDEO_PAGE);
     await page.click('[data-video-facade] .facade-link');
     try {
@@ -200,10 +202,10 @@ try {
       text.includes("The video couldn't load") ? ok(`mensaje: "${text}"`) : mal(`mensaje inesperado: "${text}"`);
       // N3: tras el error, el fotograma lleva a la página del video en vez de quedar muerto.
       const [req] = await Promise.all([
-        page.waitForRequest((r) => r.url().startsWith('https://vimeo.com/'), { timeout: 5000 }).catch(() => null),
+        page.waitForRequest((r) => r.url().startsWith(`https://www.youtube.com/watch?v=${REEL_ID}`), { timeout: 5000 }).catch(() => null),
         page.click('[data-video-facade] .facade-link'),
       ]);
-      req ? ok('tras el error, el fotograma lleva a Vimeo') : mal('tras el error, el fotograma no hace nada');
+      req ? ok('tras el error, el fotograma lleva a YouTube') : mal('tras el error, el fotograma no hace nada');
     } catch {
       mal('no apareció el mensaje de error');
     }

@@ -12,7 +12,8 @@ credits:
   - { role: "Director", name: "Ivan Perea Arce" }
 stills:
   - { src: "../../assets/todo/todo-still-3.jpg", alt: "TODO still from the experimental film" }
-featured: true
+draft: true
+featured: false
 order: 2
 ---
 

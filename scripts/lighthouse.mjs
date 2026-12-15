@@ -18,7 +18,7 @@ const opt = (name, def) => {
 const remote = opt('--base', null);
 const MIN = Number(opt('--min', 90));
 const SEO = Number(opt('--seo', MIN));
-const rutas = args.length ? args : ['/', '/work/', '/work/todo-example-short/', '/about/', '/contact/'];
+const rutas = args.length ? args : ['/', '/work/', '/work/forwards/', '/about/', '/contact/'];
 
 const s = crearSalida('Lighthouse');
 const preview = remote ? null : levantarPreview(4330);

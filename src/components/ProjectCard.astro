@@ -1,5 +1,5 @@
 ---
-// Tarjeta de proyecto (documento 3): fotograma sin marco, número romano, título en Cinzel, tipo y año.
+// Tarjeta de proyecto (documento 3): póster entero en marco 2:3 (2026-12-14), número romano, título en Cinzel, tipo y año.
 import type { CollectionEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import { PROJECT_TYPES } from '../config';
@@ -14,16 +14,17 @@ interface Props {
 const { project, index, headingLevel = 'h3' } = Astro.props;
 const d = project.data;
 const Heading = headingLevel;
+const meta = [PROJECT_TYPES[d.type], d.year].filter(Boolean).join(' · ');
 ---
 
 <article class="card">
   <a href={`/work/${d.slug}/`}>
     <div class="frame">
-      <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 50vw, 100vw" />
+      <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 33vw, (min-width: 600px) 50vw, 100vw" />
     </div>
     <p class="num" aria-hidden="true">{roman(index)}</p>
     <Heading class="title">{d.title}</Heading>
-    <p class="meta">{PROJECT_TYPES[d.type]} · {d.year}</p>
+    <p class="meta">{meta}</p>
   </a>
 </article>
 
@@ -33,15 +34,16 @@ const Heading = headingLevel;
     text-decoration: none;
     color: var(--ink);
   }
+  /* Póster completo: si no es 2:3 (Girls Weekend es 4:5), sobra fondo en vez de recortar el título. */
   .frame {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2 / 3;
     overflow: hidden;
     background: var(--bg-2);
   }
   .frame :global(img) {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transition: filter var(--ease);
   }
   .card a:hover .frame :global(img) {

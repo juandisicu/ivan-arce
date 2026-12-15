@@ -20,7 +20,8 @@ stills:
   - { src: "../../assets/todo/todo-still-3.jpg", alt: "TODO still two" }
 laurels:
   - { festival: "TODO Festival", year: 2025, award: "Official Selection" }
-featured: true
+draft: true
+featured: false
 order: 1
 ---
 

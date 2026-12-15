@@ -21,8 +21,9 @@ const { Content } = await render(entry);
 const d = entry.data;
 
 // Ficha técnica: año, duración, cliente o productora, y el equipo principal.
+const meta = [PROJECT_TYPES[d.type], d.year, d.role].filter(Boolean).join(' · ');
 const facts = [
-  { role: 'Year', name: String(d.year) },
+  d.year && { role: 'Year', name: String(d.year) },
   d.runtime && { role: 'Runtime', name: d.runtime },
   d.client && { role: 'Client', name: d.client },
   d.production && { role: 'Production', name: d.production },
@@ -35,20 +36,26 @@ const facts = [
     <header class="intro">
       <p class="num" aria-hidden="true">{roman(index)}</p>
       <h1>{d.title}</h1>
-      <p class="meta">{PROJECT_TYPES[d.type]} · {d.year} · {d.role}</p>
+      <p class="meta">{meta}</p>
     </header>
 
-    <div class="media">
-      {
-        d.video ? (
+    {
+      d.video && (
+        <div class="media">
           <VideoFacade provider={d.video.provider} id={d.video.id} title={d.title} poster={d.cover} posterAlt={d.coverAlt} priority />
-        ) : (
-          <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[640, 1280, 1920]} sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" fetchpriority="high" />
+        </div>
+      )
+    }
+
+    <!-- Sin video, el póster va en una columna al lado de la sinopsis y los créditos (2026-12-14). -->
+    <div class:list={['body', { 'with-poster': !d.video }]}>
+      {
+        !d.video && (
+          <div class="poster">
+            <Picture formats={['avif', 'webp']} src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 900px) 400px, 100vw" loading="eager" fetchpriority="high" />
+          </div>
         )
       }
-    </div>
-
-    <div class="body">
       <section class="synopsis" aria-labelledby="synopsis">
         <h2 id="synopsis">Synopsis</h2>
         <p class="logline">{d.logline}</p>
@@ -162,6 +169,15 @@ const facts = [
       grid-template-columns: 3fr 2fr;
       gap: var(--space-8);
     }
+    .body.with-poster {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+    }
+  }
+  .poster :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .logline {
     font-size: var(--text-lg);

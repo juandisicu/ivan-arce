@@ -13,7 +13,8 @@ const work = defineCollection({
       title: z.string().min(1),
       slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug: lowercase words joined by hyphens'),
       type: z.enum(Object.keys(PROJECT_TYPES) as [keyof typeof PROJECT_TYPES, ...(keyof typeof PROJECT_TYPES)[]]),
-      year: z.number().int().min(1990).max(2100),
+      // Opcional (2026-12-14): los pósters no traen el año; si falta, no se muestra.
+      year: z.number().int().min(1990).max(2100).optional(),
       role: z.string().min(1),
       logline: z.string().min(1).max(160),
       cover: image(),

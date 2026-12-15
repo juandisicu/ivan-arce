@@ -10,7 +10,7 @@ let BASE = REMOTE;
 const PANTALLAS = {
   inicio: '/',
   work: '/work/',
-  proyecto: '/work/todo-example-short/',
+  proyecto: '/work/forwards/',
   about: '/about/',
   contacto: '/contact/',
   '404': '/no-existe/',
@@ -27,7 +27,8 @@ try {
     const page = await browser.newPage();
     const errores = [];
     page.on('pageerror', (e) => errores.push(String(e)));
-    await page.goto(BASE + PANTALLAS.proyecto);
+    // El reel de la portada: ningún proyecto real tiene video todavía (2026-12-14).
+    await page.goto(BASE + PANTALLAS.inicio);
     await page.click('[data-video-facade] .facade-link');
     await page.waitForSelector('[data-video-facade] iframe', { state: 'attached' });
     const src = await page.getAttribute('[data-video-facade] iframe', 'src');

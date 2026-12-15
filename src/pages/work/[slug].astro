@@ -93,11 +93,11 @@ const facts = [
     {
       d.laurels && d.laurels.length > 0 && (
         <section class="laurels" aria-labelledby="festivals">
-          <h2 id="festivals">Festivals</h2>
+          <h2 id="festivals">Festivals and awards</h2>
           <ul>
             {d.laurels.map((l) => (
               <li>
-                {l.festival} {l.year}
+                {[l.festival, l.year].filter(Boolean).join(' ')}
                 {l.award && <span class="award">, {l.award}</span>}
               </li>
             ))}

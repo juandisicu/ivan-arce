@@ -13,6 +13,8 @@ credits:
   - { role: "Gaffer", name: "Sebastian Gil Zavala" }
   - { role: "Grip", name: "Ivan Perea" }
   - { role: "1st AC", name: "Alan Garcia" }
+laurels:
+  - { festival: "Donny Award", award: "Nominated" }
 featured: true
 order: 3
 ---

@@ -15,6 +15,8 @@ credits:
   - { role: "Production Designer", name: "Antonella Olmos Mora" }
   - { role: "1st AC", name: "Amblessed Afuye-Joshua" }
   - { role: "Gaffer", name: "Rhavier Wedderburn" }
+laurels:
+  - { festival: "Donny Award", award: "Nominated" }
 featured: true
 order: 2
 ---

@@ -15,6 +15,8 @@ credits:
   - { role: "Production Designer", name: "Emily Repetski" }
   - { role: "Gaffer", name: "Natan Paulos" }
   - { role: "Starring", name: "Ryan Tong, Malik Suleman, Jerry Hodges" }
+laurels:
+  - { festival: "Donny Award", award: "Nominated" }
 featured: true
 order: 1
 ---

@@ -26,7 +26,8 @@ const work = defineCollection({
       production: z.string().optional(),
       credits: z.array(z.object({ role: z.string(), name: z.string() })).optional(),
       stills: z.array(z.object({ src: image(), alt })).optional(),
-      laurels: z.array(z.object({ festival: z.string(), year: z.number().int(), award: z.string().optional() })).optional(),
+      // year opcional (2026-12-14): la nominación al Donny Award llegó sin año.
+      laurels: z.array(z.object({ festival: z.string(), year: z.number().int().optional(), award: z.string().optional() })).optional(),
       press: z.array(z.object({ outlet: z.string(), url: z.url({ protocol: /^https?$/ }), quote: z.string().optional() })).optional(),
       featured: z.boolean().default(false),
       order: z.number().optional(),

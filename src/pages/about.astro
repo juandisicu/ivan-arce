@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Portrait from '../components/Portrait.astro';
 import EmailLink from '../components/EmailLink.astro';
 import Services from '../components/Services.astro';
+import IntroVideo from '../components/IntroVideo.astro';
 import { SOCIALS, PERSON_NAME } from '../config';
 ---
 
@@ -13,19 +14,24 @@ import { SOCIALS, PERSON_NAME } from '../config';
       <h1>About</h1>
     </div>
 
-    <div class="text">
-      <h2>{PERSON_NAME}</h2>
-      <p>
-        Ivan was born and raised in Mexico City and now lives in Toronto, where he works as a filmmaker and
-        photographer. He started taking photos at 12 and moved to video at 15, which is when he knew the audiovisual
-        world was what he wanted to do.
-      </p>
-      <p>
-        He graduated from Centennial College and works in the camera and G&amp;E departments on productions. His work
-        includes award-winning short films, documentaries and music videos. The film that made him want to be a
-        filmmaker was The Lord of the Rings.
-      </p>
+    <div class="bio">
+      <div class="text">
+        <h2>{PERSON_NAME}</h2>
+        <p>
+          Ivan was born and raised in Mexico City and now lives in Toronto, where he works as a filmmaker and
+          photographer. He started taking photos at 12 and moved to video at 15, which is when he knew the audiovisual
+          world was what he wanted to do.
+        </p>
+        <p>
+          He graduated from Centennial College and works in the camera and G&amp;E departments on productions. His work
+          includes award-winning short films, documentaries and music videos. The film that made him want to be a
+          filmmaker was The Lord of the Rings.
+        </p>
+      </div>
+      <div class="intro-video"><IntroVideo /></div>
+    </div>
 
+    <div class="text">
       <div class="services"><Services headingId="what-we-do" /></div>
 
       <h2>Selected festivals</h2>
@@ -66,6 +72,22 @@ import { SOCIALS, PERSON_NAME } from '../config';
   }
   .top h1 {
     margin: 0;
+  }
+  /* Bio y video de presentación: dos columnas en escritorio, el video debajo en celular. */
+  .bio {
+    display: grid;
+    gap: var(--space-7);
+  }
+  @media (min-width: 1100px) {
+    .bio {
+      grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+    /* Alineado con el nombre (que lleva margin-top: --space-8). */
+    .intro-video {
+      margin-top: var(--space-8);
+    }
   }
   .services {
     margin-top: var(--space-8);

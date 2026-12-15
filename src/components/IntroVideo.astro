@@ -1,0 +1,42 @@
+---
+// Video de presentación de Ivan en About (30 s, 16:9, con sonido; Juan, 2026-12-14).
+// Original en material/ivan/video presentacion/. En public/media/ van dos versiones H.264 + AAC con faststart:
+// 1280 para celular y 1920 para escritorio, elegidas con <source media>, sin JavaScript.
+// - No se reproduce solo y no descarga nada hasta el clic (preload="none"); antes se ve la imagen fija (segundo 1).
+// - Controles del navegador: pausa, volumen, pantalla completa y teclado sin código propio.
+// TODO subtítulos: pedir la transcripción a Ivan para agregar una pista <track kind="captions"> (WCAG 1.2.2).
+import { getImage } from 'astro:assets';
+import poster from '../assets/intro-poster.jpg';
+
+const still = await getImage({ src: poster, width: 1280, format: 'webp' });
+---
+
+<figure class="intro">
+  <video
+    controls
+    preload="none"
+    playsinline
+    poster={still.src}
+    width="1920"
+    height="1080"
+    aria-label="Ivan Perea Arce introduces himself (30 seconds)"
+  >
+    <source src="/media/intro-1920.mp4" type="video/mp4" media="(min-width: 900px)" />
+    <source src="/media/intro-1280.mp4" type="video/mp4" />
+    <a href="/media/intro-1280.mp4">Watch Ivan's intro video</a>
+  </video>
+</figure>
+
+<style>
+  .intro {
+    margin: 0;
+  }
+  .intro video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-2);
+    border-radius: var(--radius);
+  }
+</style>

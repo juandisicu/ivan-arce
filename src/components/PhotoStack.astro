@@ -1,0 +1,257 @@
+---
+// Pila de fotos de Ivan (pedido de Juan, 2026-12-14: layout tipo "click stack", versión propia sin dependencias).
+// - Con JavaScript: las fotos se apilan como copias montadas, todas del mismo tamaño (paspartú 4:5). Clic en la pila o
+//   "Next" pasa la de arriba al fondo; "Previous" trae la última. El contador avisa a los lectores de pantalla.
+// - Sin JavaScript: grilla de columnas con todas las fotos.
+// - La posición de cada foto sale de data-depth en el CSS (0 = arriba): sin estilos en línea, la CSP no cambia.
+// - Con "reducir movimiento" las fotos cambian sin animación (--ease pasa a 0 ms en tokens.css).
+import { Picture } from 'astro:assets';
+import { FOTOS } from '../lib/fotos';
+
+interface Props {
+  headingId: string;
+}
+const { headingId } = Astro.props;
+const total = String(FOTOS.length).padStart(2, '0');
+---
+
+<div class="stack" data-stack>
+  <ul class="cards" role="list" id={`${headingId}-cards`} data-stack-cards>
+    {
+      FOTOS.map((f, i) => (
+        <li data-depth={i}>
+          <Picture
+            src={f.src}
+            alt={f.alt}
+            formats={['avif', 'webp']}
+            widths={[480, 800, 1200, 1600]}
+            sizes="(min-width: 900px) 760px, 90vw"
+            loading={i < 3 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </li>
+      ))
+    }
+  </ul>
+  <div class="controls" data-stack-controls hidden>
+    <button type="button" class="ctl" data-stack-prev aria-controls={`${headingId}-cards`}>Previous</button>
+    <p class="count" aria-live="polite" data-stack-count>01 / {total}</p>
+    <button type="button" class="ctl" data-stack-next aria-controls={`${headingId}-cards`}>Next</button>
+  </div>
+</div>
+
+<style>
+  /* Sin JavaScript: columnas que respetan la proporción de cada foto. */
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 1;
+    column-gap: var(--space-4);
+  }
+  @media (min-width: 700px) {
+    .cards {
+      columns: 2;
+    }
+  }
+  @media (min-width: 1100px) {
+    .cards {
+      columns: 3;
+    }
+  }
+  .cards li {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+  }
+  .cards :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Con JavaScript (clase js de theme-init.js, antes de pintar): la pila. */
+  :global(html.js) .cards {
+    --spread-x: var(--space-3);
+    --spread-y: calc(-1 * var(--space-3));
+    columns: auto;
+    position: relative;
+    display: grid;
+    height: min(64svh, 560px);
+    /* Lugar para las fotos de atrás, que se asoman arriba a la derecha. */
+    padding: var(--space-7) var(--space-7) 0 0;
+    container-type: size;
+    cursor: pointer;
+    user-select: none;
+  }
+  @media (min-width: 900px) {
+    :global(html.js) .cards {
+      --spread-x: var(--space-5);
+      --spread-y: calc(-1 * var(--space-5));
+      height: min(76svh, 720px);
+      padding: var(--space-8) var(--space-8) 0 0;
+    }
+  }
+  :global(html.js) .cards li {
+    grid-area: 1 / 1;
+    /* Apoyadas abajo, junto a los botones; arriba queda el lugar de las que se asoman. */
+    place-self: end center;
+    /* Paspartú (elegido por Juan, 2026-12-14): todas las copias del mismo tamaño, 4:5, con la foto entera
+       centrada sobre el margen. Ninguna foto se recorta. */
+    box-sizing: border-box;
+    width: min(100cqw, 100cqh * 4 / 5);
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    padding: var(--space-5);
+    background: var(--bg-2);
+    border: var(--rule) solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 var(--space-3) var(--space-6) rgba(0, 0, 0, 0.35);
+    transform-origin: center;
+    transition:
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (min-width: 900px) {
+    :global(html.js) .cards li {
+      padding: var(--space-6);
+    }
+  }
+  :global(html.js) .cards :global(picture) {
+    width: 100%;
+    height: 100%;
+  }
+  :global(html.js) .cards :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  /* Profundidad: cada nivel se corre arriba a la derecha y se achica. Más allá del quinto, oculta. */
+  :global(html.js) .cards li[data-depth='0'] {
+    z-index: 5;
+  }
+  :global(html.js) .cards li[data-depth='1'] {
+    z-index: 4;
+    transform: translate(var(--spread-x), var(--spread-y)) scale(0.94);
+  }
+  :global(html.js) .cards li[data-depth='2'] {
+    z-index: 3;
+    transform: translate(calc(2 * var(--spread-x)), calc(2 * var(--spread-y))) scale(0.88);
+  }
+  :global(html.js) .cards li[data-depth='3'] {
+    z-index: 2;
+    transform: translate(calc(3 * var(--spread-x)), calc(3 * var(--spread-y))) scale(0.82);
+  }
+  :global(html.js) .cards li[data-depth='4'] {
+    z-index: 1;
+    transform: translate(calc(4 * var(--spread-x)), calc(4 * var(--spread-y))) scale(0.76);
+  }
+  :global(html.js) .cards li:not([data-depth='0'], [data-depth='1'], [data-depth='2'], [data-depth='3'], [data-depth='4']) {
+    z-index: 0;
+    opacity: 0;
+    transform: translate(calc(4 * var(--spread-x)), calc(4 * var(--spread-y))) scale(0.76);
+    pointer-events: none;
+  }
+  /* La de arriba sale hacia abajo a la izquierda antes de irse al fondo. */
+  :global(html.js) .cards li.leaving {
+    z-index: 6;
+    opacity: 0;
+    transform: translate(calc(-4 * var(--spread-x)), calc(-2 * var(--spread-y))) rotate(-4deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .cards li {
+      transition: none;
+    }
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+  }
+  .ctl {
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: transparent;
+    border: var(--rule) solid var(--ink-soft);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-4);
+    cursor: pointer;
+    transition:
+      border-color var(--ease),
+      color var(--ease);
+  }
+  .ctl:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .count {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    min-width: 7ch;
+    text-align: center;
+  }
+</style>
+
+<script>
+  const LEAVE_MS = 260;
+
+  for (const stack of document.querySelectorAll<HTMLElement>('[data-stack]')) {
+    const list = stack.querySelector<HTMLUListElement>('[data-stack-cards]')!;
+    const cards = [...list.querySelectorAll<HTMLLIElement>(':scope > li')];
+    const controls = stack.querySelector<HTMLElement>('[data-stack-controls]')!;
+    const count = stack.querySelector<HTMLElement>('[data-stack-count]')!;
+    const total = cards.length;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    // order[0] es el índice de la foto que está arriba.
+    let order = cards.map((_, i) => i);
+    let busy = false;
+    const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function render() {
+      order.forEach((card, depth) => {
+        const li = cards[card];
+        li.dataset.depth = String(depth);
+        // Solo la de arriba se lee; las de atrás son decorativas mientras están atrás.
+        if (depth === 0) li.removeAttribute('aria-hidden');
+        else li.setAttribute('aria-hidden', 'true');
+      });
+      count.textContent = `${pad(order[0] + 1)} / ${pad(total)}`;
+    }
+
+    function next() {
+      if (busy || total < 2) return;
+      const top = cards[order[0]];
+      const finish = () => {
+        top.classList.remove('leaving');
+        order = [...order.slice(1), order[0]];
+        render();
+        busy = false;
+      };
+      if (quiet.matches) return finish();
+      busy = true;
+      top.classList.add('leaving');
+      setTimeout(finish, LEAVE_MS);
+    }
+
+    function prev() {
+      if (busy || total < 2) return;
+      order = [order[total - 1], ...order.slice(0, -1)];
+      render();
+    }
+
+    list.addEventListener('click', next);
+    controls.querySelector('[data-stack-next]')!.addEventListener('click', next);
+    controls.querySelector('[data-stack-prev]')!.addEventListener('click', prev);
+    controls.hidden = false;
+    render();
+  }
+</script>

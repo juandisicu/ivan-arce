@@ -1,16 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import VideoFacade from '../components/VideoFacade.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import PhotoStack from '../components/PhotoStack.astro';
 import Portrait from '../components/Portrait.astro';
 import EmailLink from '../components/EmailLink.astro';
 import HeroVideo from '../components/HeroVideo.astro';
 import Services from '../components/Services.astro';
 import { SITE_NAME, TAGLINE, SUBLINE, REEL, PERSON_NAME } from '../config';
-import { getProjects } from '../lib/work';
-
-const all = await getProjects();
-const featured = all.filter((p) => p.data.featured).slice(0, 6);
 ---
 
 <Base
@@ -37,14 +33,10 @@ const featured = all.filter((p) => p.data.featured).slice(0, 6);
     <Services headingId="services" />
   </section>
 
-  <section class="container block" aria-labelledby="selected">
-    <div class="head">
-      <h2 id="selected">Selected work</h2>
-      <a href="/work/">All work</a>
-    </div>
-    <div class="grid">
-      {featured.map((p) => <ProjectCard project={p} index={all.indexOf(p) + 1} />)}
-    </div>
+  <!-- Fotos de Ivan (2026-12-14), en pila que se pasa con clic (src/components/PhotoStack.astro). -->
+  <section class="container block" aria-labelledby="photos">
+    <h2 id="photos">Photography</h2>
+    <PhotoStack headingId="photos" />
   </section>
 
   <section class="container block about" aria-labelledby="about">
@@ -133,25 +125,6 @@ const featured = all.filter((p) => p.data.featured).slice(0, 6);
   }
   .block {
     margin-top: var(--space-9);
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-4);
-    margin-bottom: var(--space-6);
-  }
-  .head h2 {
-    margin: 0;
-  }
-  .grid {
-    display: grid;
-    gap: var(--space-7) var(--space-6);
-  }
-  @media (min-width: 900px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
   .about {
     display: flex;

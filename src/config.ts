@@ -1,7 +1,8 @@
 // Datos del sitio en un solo lugar (documento 5 del plano).
-// Datos reales de Ivan desde el 2026-12-13; quedan TODO el fotograma del reel y la foto.
+// Datos reales de Ivan desde el 2026-12-13 (fotograma del reel y foto, 2026-12-14).
 
-import reelPoster from './assets/todo/todo-reel.jpg';
+// Portada del reel: miniatura del propio video en YouTube (maxresdefault, 2026-12-14).
+import reelPoster from './assets/reel-poster.jpg';
 
 export const SITE_NAME = 'Middlefilm';
 
@@ -23,13 +24,13 @@ export const SUBLINE = 'Mexican filmmakers working in Canada and Mexico.';
 // Plataformas de video permitidas. Cada una tiene que estar también en frame-src de netlify.toml.
 export type VideoProvider = 'youtube' | 'vimeo';
 
-// Demo reel de la portada (YouTube, enviado por Ivan). TODO fotograma real del reel.
+// Demo reel de la portada (YouTube, enviado por Ivan).
 export const REEL = {
   provider: 'youtube' as VideoProvider,
   id: 'XsbeoTu6CYA',
   title: 'Middlefilm demo reel',
   poster: reelPoster,
-  posterAlt: 'TODO still from the demo reel',
+  posterAlt: 'A man crouches to tend a campfire in a forest at dusk',
 };
 
 // Solo se muestran las redes que tengan URL.

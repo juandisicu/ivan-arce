@@ -1,8 +1,8 @@
 ---
-# Solo enlace a YouTube (Juan, 2026-12-14). TODO de Ivan: tipo, rol y año (subido el 07-05-2026; dura 6:59).
+# Solo enlace a YouTube (Juan, 2026-12-14). Tipo: documental (Juan, 2026-12-14). TODO de Ivan: rol y año (subido el 07-05-2026; dura 6:59).
 title: "A Drive Together"
 slug: "a-drive-together"
-type: "short-film"
+type: "documentary"
 role: "TODO"
 logline: "TODO"
 cover: "../../assets/work/a-drive-together.jpg"

@@ -1,5 +1,5 @@
 ---
-# Datos del póster (material/ivan/works/, 2026-12-11). Video en YouTube (Juan, 2026-12-14). TODO: año y sinopsis, de Ivan.
+# Datos del póster (material/ivan/works/, 2026-12-11). Video en YouTube (Juan, 2026-12-14). Falta: año y sinopsis, de Ivan.
 title: "Forwards"
 slug: "forwards"
 type: "short-film"

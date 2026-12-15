@@ -1,5 +1,5 @@
 ---
-# Datos del póster (material/ivan/works/, 2026-12-14). TODO: año, sinopsis, enlace al video y confirmar que es cortometraje, de Ivan.
+# Datos del póster (material/ivan/works/, 2026-12-14). Falta: año, sinopsis, enlace al video y confirmar que es cortometraje, de Ivan.
 title: "The Gift"
 slug: "the-gift"
 type: "short-film"

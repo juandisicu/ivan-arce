@@ -16,13 +16,7 @@ const px = size === 'sm' ? 96 : 128;
 ---
 
 <div class:list={['portrait', size]}>
-  {
-    src ? (
-      <Picture formats={['avif', 'webp']} src={src} alt="Ivan Perea Arce" width={px * 2} height={px * 2} />
-    ) : (
-      <span class="todo-photo todo" aria-hidden="true">TODO</span>
-    )
-  }
+  <Picture formats={['avif', 'webp']} src={src} alt="Ivan Perea Arce" width={px * 2} height={px * 2} />
 </div>
 
 <style>
@@ -38,18 +32,10 @@ const px = size === 'sm' ? 96 : 128;
     width: 128px;
     height: 128px;
   }
-  .portrait :global(img),
-  .todo-photo {
+  .portrait :global(img) {
     width: 100%;
     height: 100%;
     border-radius: 50%;
     object-fit: cover;
-  }
-  .todo-photo {
-    display: grid;
-    place-items: center;
-    background: var(--bg-2);
-    font-size: var(--text-body);
-    color: var(--ink-soft);
   }
 </style>

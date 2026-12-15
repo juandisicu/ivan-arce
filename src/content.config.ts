@@ -15,8 +15,9 @@ const work = defineCollection({
       type: z.enum(Object.keys(PROJECT_TYPES) as [keyof typeof PROJECT_TYPES, ...(keyof typeof PROJECT_TYPES)[]]),
       // Opcional (2026-12-14): los pósters no traen el año; si falta, no se muestra.
       year: z.number().int().min(1990).max(2100).optional(),
-      role: z.string().min(1),
-      logline: z.string().min(1).max(160),
+      // Obligatorios en los proyectos con página propia; los de solo enlace no los muestran.
+      role: z.string().min(1).optional(),
+      logline: z.string().min(1).max(160).optional(),
       cover: image(),
       coverAlt: alt,
       // YouTube o Vimeo (CSP: frame-src de netlify.toml). El id solo admite letras, números, - y _ (CN-002).
@@ -36,7 +37,8 @@ const work = defineCollection({
       featured: z.boolean().default(false),
       order: z.number().optional(),
       draft: z.boolean().default(false),
-    }).refine((d) => !d.link || d.video, { message: 'link: true needs a video', path: ['link'] }),
+    }).refine((d) => !d.link || d.video, { message: 'link: true needs a video', path: ['link'] })
+      .refine((d) => d.link || (d.role && d.logline), { message: 'role and logline are required unless link: true', path: ['role'] }),
 });
 
 export const collections = { work };

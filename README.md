@@ -40,4 +40,4 @@ Con `E2E_BASE=<url>` las pruebas de navegador corren sobre una vista previa; con
 - `.githooks/pre-commit` y `.githooks/pre-push`: la puerta del ladrón bloquea `git commit` y `git push` si el último reporte (`docs/seguridad/ladron-*.md`) tiene hallazgos críticos, altos o medios, o si su huella (`Revisado:`) no coincide con el código que se commitea o se sube.
 - Hooks del asistente (archivo local, no se sube): la misma puerta antes de `git commit` y `git push`, y al terminar la sesión borran las capturas temporales de Playwright.
 
-Los textos marcados `TODO` no se publican.
+Los datos que faltan no se inventan ni se publican: se anotan como "Falta" en un comentario.

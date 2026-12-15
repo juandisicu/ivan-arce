@@ -151,7 +151,3 @@ img {
   background: var(--gold-hover);
   color: var(--on-gold);
 }
-
-.todo {
-  outline: 1px dashed var(--ember);
-}

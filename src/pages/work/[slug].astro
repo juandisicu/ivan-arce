@@ -34,7 +34,7 @@ const facts = [
 ].filter(Boolean) as { role: string; name: string }[];
 ---
 
-<Base title={d.title} description={d.logline}>
+<Base title={d.title} description={d.logline!}>
   <article class="container project">
     <header class="intro">
       <p class="num" aria-hidden="true">{roman(index)}</p>

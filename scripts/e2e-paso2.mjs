@@ -74,7 +74,7 @@ try {
     await page.close();
   }
 
-  console.log('Portada: el reel de YouTube carga al clic; el fondo es un video local que se mueve con el scroll');
+  console.log('Portada: el reel de YouTube carga al clic; el fondo es un video local en bucle con botón de pausa');
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const reel = [];
@@ -91,36 +91,42 @@ try {
       : mal('el HTML no trae la imagen fija del fondo');
     await page.waitForSelector('[data-hero-video] video', { state: 'attached', timeout: 6000 }).catch(() => null);
     const src = await page.getAttribute('[data-hero-video] video', 'src').catch(() => null);
-    src === '/media/scroll-1920.mp4' ? ok('a 1440 px entra el video de 1920 después de cargar') : mal(`el video no entró bien (src: ${src})`);
+    src === '/media/loop-1920.mp4' ? ok('a 1440 px entra el video de 1920 después de cargar') : mal(`el video no entró bien (src: ${src})`);
     const attrs = await page.evaluate(() => {
       const v = document.querySelector('[data-hero-video] video');
-      return v && { muted: v.muted, autoplay: v.autoplay, controls: v.controls, tab: v.tabIndex };
+      return v && { muted: v.muted, loop: v.loop, controls: v.controls, tab: v.tabIndex };
     });
-    attrs && attrs.muted && !attrs.autoplay && !attrs.controls && attrs.tab === -1
-      ? ok('el video va sin sonido, sin autoplay, sin controles y no se enfoca con Tab')
+    attrs && attrs.muted && attrs.loop && !attrs.controls && attrs.tab === -1
+      ? ok('el video va sin sonido, en bucle, sin controles y no se enfoca con Tab')
       : mal(`atributos del video inesperados: ${JSON.stringify(attrs)}`);
     const decodifica = await page.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"') !== '');
     if (!decodifica) {
-      console.log('  omitida: este navegador no decodifica H.264; no se prueba currentTime con el scroll');
+      console.log('  omitida: este navegador no decodifica H.264; no se prueba la reproducción ni la pausa');
     } else {
-      await page.waitForSelector('[data-hero-video] video.ready', { timeout: 10000 }).catch(() => null);
+      await page.waitForSelector('[data-hero-video] video.playing', { timeout: 10000 }).catch(() => null);
       const t0 = await page.evaluate(() => document.querySelector('[data-hero-video] video').currentTime);
-      const span = await page.evaluate(() => document.querySelector('[data-hero]').offsetHeight - innerHeight);
-      await page.evaluate((y) => window.scrollTo(0, y), Math.round(span / 2));
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(1200);
       const t1 = await page.evaluate(() => document.querySelector('[data-hero-video] video').currentTime);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(1500);
-      const t2 = await page.evaluate(() => document.querySelector('[data-hero-video] video').currentTime);
-      t0 < 0.1 && t1 > 3 && t1 < 7 && t2 < 0.1
-        ? ok(`el scroll mueve el video: ${t0.toFixed(2)} s arriba, ${t1.toFixed(2)} s a la mitad, ${t2.toFixed(2)} s al volver`)
-        : mal(`el scroll no movió bien el video (arriba ${t0}, mitad ${t1}, al volver ${t2})`);
-      const pegado = await page.evaluate(() => {
-        window.scrollTo(0, document.querySelector('[data-hero]').offsetHeight / 2);
-        return Math.round(document.querySelector('.hero-stage').getBoundingClientRect().top);
-      });
-      pegado === 0 ? ok('el bloque del video se queda pegado arriba durante el scroll') : mal(`el bloque no queda pegado (top: ${pegado})`);
-      await page.evaluate(() => window.scrollTo(0, 0));
+      t1 > t0 ? ok(`el video se reproduce solo (${t0.toFixed(2)} s -> ${t1.toFixed(2)} s)`) : mal(`el video no avanza (${t0} -> ${t1})`);
+      (await page.isVisible('[data-hero-toggle]')) && (await page.textContent('[data-hero-toggle]')) === 'Pause video'
+        ? ok('hay botón "Pause video"')
+        : mal('no aparece el botón de pausa');
+      await page.click('[data-hero-toggle]');
+      const pausa = await page.evaluate(() => document.querySelector('[data-hero-video] video').paused);
+      pausa && (await page.textContent('[data-hero-toggle]')) === 'Play video' && (await page.getAttribute('[data-hero-toggle]', 'aria-pressed')) === 'true'
+        ? ok('el botón pausa el video y cambia a "Play video"')
+        : mal('el botón no pausó el video');
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('[data-hero-toggle]:not([hidden])', { timeout: 10000 }).catch(() => null);
+      const sigue = await page.evaluate(() => document.querySelector('[data-hero-video] video')?.paused);
+      sigue && (await page.textContent('[data-hero-toggle]')) === 'Play video'
+        ? ok('al recargar, la pausa se recuerda')
+        : mal('al recargar el video volvió a moverse');
+      await page.click('[data-hero-toggle]');
+      await page.waitForTimeout(600);
+      (await page.evaluate(() => !document.querySelector('[data-hero-video] video').paused))
+        ? ok('el botón vuelve a reproducir el video')
+        : mal('el botón no volvió a reproducir');
     }
     reel.length === 0 ? ok('0 peticiones del reel antes del clic') : mal(`${reel.length} peticiones del reel antes del clic`);
     await page.click('[data-video-facade] .facade-link');
@@ -135,15 +141,15 @@ try {
     await movil.goto(BASE + '/', { waitUntil: 'load' });
     await movil.waitForSelector('[data-hero-video] video', { state: 'attached', timeout: 6000 }).catch(() => null);
     const srcMovil = await movil.getAttribute('[data-hero-video] video', 'src').catch(() => null);
-    srcMovil === '/media/scroll-1280.mp4' ? ok('a 360 px entra el video de 1280') : mal(`a 360 px el video no es el de 1280 (src: ${srcMovil})`);
+    srcMovil === '/media/loop-1280.mp4' ? ok('a 360 px entra el video de 1280') : mal(`a 360 px el video no es el de 1280 (src: ${srcMovil})`);
     await movil.close();
 
     const roto = await browser.newPage();
     await roto.route('**/media/*.mp4', (route) => route.abort());
     await roto.goto(BASE + '/', { waitUntil: 'load' });
     await roto.waitForTimeout(3500);
-    (await roto.locator('[data-hero-video] video').count()) === 0 && (await roto.isVisible('[data-hero-video] img'))
-      ? ok('si el video no carga, se quita y queda la imagen fija')
+    (await roto.locator('[data-hero-video] video').count()) === 0 && (await roto.isVisible('[data-hero-video] img')) && (await roto.isHidden('[data-hero-toggle]'))
+      ? ok('si el video no carga, se quita, queda la imagen fija y no hay botón de pausa')
       : mal('con el video bloqueado no quedó solo la imagen fija');
     await roto.close();
 
@@ -152,10 +158,9 @@ try {
     quieta.on('request', (r) => r.url().includes('/media/') && pedidos.push(r.url()));
     await quieta.goto(BASE + '/', { waitUntil: 'load' });
     await quieta.waitForTimeout(3500);
-    const alto = await quieta.evaluate(() => document.querySelector('[data-hero]').offsetHeight <= innerHeight);
-    (await quieta.locator('[data-hero-video] video').count()) === 0 && pedidos.length === 0 && alto
-      ? ok('con "reducir movimiento" no se pide el video, queda la imagen fija y la portada no se alarga')
-      : mal(`con "reducir movimiento" algo se movió (videos: ${pedidos.length}, portada corta: ${alto})`);
+    (await quieta.locator('[data-hero-video] video').count()) === 0 && pedidos.length === 0 && (await quieta.isHidden('[data-hero-toggle]'))
+      ? ok('con "reducir movimiento" no se pide el video, queda la imagen fija y no hay botón')
+      : mal(`con "reducir movimiento" algo se movió (videos: ${pedidos.length})`);
     await quieta.close();
 
     const bloqueada = await browser.newPage();

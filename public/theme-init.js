@@ -3,7 +3,7 @@
 (function () {
   // Marca que hay JavaScript, para que el menú del celular se pliegue sin saltos.
   document.documentElement.classList.add('js');
-  // Portada con video al scroll: solo sin "reducir movimiento" y sin ahorro de datos (src/components/HeroVideo.astro).
+  // Video de fondo de la portada en bucle: solo sin "reducir movimiento" y sin ahorro de datos (src/components/HeroVideo.astro).
   try {
     var quiet = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var saveData = navigator.connection && navigator.connection.saveData === true;

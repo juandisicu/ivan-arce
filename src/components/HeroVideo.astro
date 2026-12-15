@@ -1,11 +1,12 @@
 ---
-// Fondo de la portada (decisión de Juan, 2026-12-14): video de 10 s que avanza y retrocede con el scroll.
+// Fondo de la portada (Juan, 2026-12-14): video propio de 10 s, sin sonido, en bucle (antes avanzaba con el scroll).
 // - En el HTML va solo la imagen fija (primer cuadro, AVIF/WebP). Es lo que se ve mientras carga,
-//   sin JavaScript, con "reducir movimiento" y con ahorro de datos.
-// - El video (public/media/, H.264 sin sonido, cuadro clave cada 6 cuadros) entra después de cargar la página:
-//   1280 px en celular, 1920 px en escritorio. No se reproduce solo: el scroll de la portada mueve currentTime.
-// - Como lo mueve quien hace scroll, no hace falta botón de pausa (WCAG 2.2.2 pide pausa solo si se mueve solo).
-// El fondo es decorativo: no se enfoca, no recibe clics y los lectores de pantalla lo saltan.
+//   sin JavaScript, con "reducir movimiento" y con ahorro de datos (clase `motion` de theme-init.js).
+// - El video (public/media/loop-*.mp4, H.264 sin sonido, faststart) entra después de cargar la página:
+//   1280 px en celular, 1920 px en escritorio. Se muestra recién cuando de verdad reproduce; si el navegador
+//   bloquea la reproducción automática o el archivo falla, se quita y queda la imagen fija.
+// - Botón para pausarlo y volver a reproducirlo (WCAG 2.2.2: se mueve solo más de 5 s). La pausa se recuerda en la sesión.
+// El video es decorativo: no se enfoca, no recibe clics y los lectores de pantalla lo saltan.
 import { Picture } from 'astro:assets';
 import poster from '../assets/hero/hero-poster.jpg';
 ---
@@ -22,6 +23,7 @@ import poster from '../assets/hero/hero-poster.jpg';
     fetchpriority="high"
   />
 </div>
+<button class="hero-toggle" type="button" data-hero-toggle aria-pressed="false" hidden>Pause video</button>
 
 <style>
   .hero-video {
@@ -38,74 +40,109 @@ import poster from '../assets/hero/hero-poster.jpg';
     height: 100%;
     object-fit: cover;
   }
-  /* El video queda oculto hasta tener su primer cuadro; debajo se ve la imagen fija, que es el mismo cuadro. */
+  /* El video queda oculto hasta que reproduce; debajo se ve la imagen fija, que es su primer cuadro. */
   .hero-video :global(video) {
     opacity: 0;
     transition: opacity var(--ease);
   }
-  .hero-video :global(video.ready) {
+  .hero-video :global(video.playing) {
     opacity: 1;
+  }
+  /* Encima del velo, abajo a la derecha. Texto claro sobre el círculo oscuro de --play-disc, igual que el botón de reproducir. */
+  .hero-toggle {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 2;
+    font-family: var(--font-display);
+    font-size: var(--text-credit);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--play-ink);
+    background: var(--play-disc);
+    border: var(--rule) solid var(--play-ink);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    transition: background-color var(--ease);
+  }
+  .hero-toggle:hover {
+    background: var(--play-disc-hover);
   }
 </style>
 
 <script>
+  const KEY = 'hero-video-paused';
   const box = document.querySelector<HTMLElement>('[data-hero-video]');
-  const hero = box?.closest<HTMLElement>('[data-hero]');
-  // La misma condición que pone la clase `motion` en theme-init.js (la que alarga la portada en el CSS).
+  const toggle = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+  // La misma condición que pone la clase `motion` en theme-init.js: sin "reducir movimiento" ni ahorro de datos.
   const motion = document.documentElement.classList.contains('motion');
 
+  // Si el almacenamiento está bloqueado, la pausa solo dura hasta recargar (no se corta el script).
+  const store = {
+    get: () => {
+      try {
+        return sessionStorage.getItem(KEY) === '1';
+      } catch {
+        return false;
+      }
+    },
+    set: (v: boolean) => {
+      try {
+        sessionStorage.setItem(KEY, v ? '1' : '0');
+      } catch {}
+    },
+  };
+
   function mount() {
-    if (!box || !hero) return;
+    if (!box || !toggle) return;
+    let paused = store.get();
     const video = document.createElement('video');
     video.className = 'hero-media';
     video.muted = true;
+    video.loop = true;
     video.playsInline = true;
     video.preload = 'auto';
     video.tabIndex = -1;
     video.disablePictureInPicture = true;
     video.setAttribute('aria-hidden', 'true');
-    video.src = matchMedia('(min-width: 900px)').matches ? '/media/scroll-1920.mp4' : '/media/scroll-1280.mp4';
+    video.src = matchMedia('(min-width: 900px)').matches ? '/media/loop-1920.mp4' : '/media/loop-1280.mp4';
 
-    let target = 0; // segundo que pide el scroll
-    let shown = 0; // segundo suavizado que se va acercando a target
-    let raf = 0;
-    let end = 0;
-
-    // Progreso del scroll dentro de la portada: 0 arriba, 1 cuando el bloque fijo está por soltarse.
-    const progress = () => {
-      const span = hero.offsetHeight - innerHeight;
-      if (span <= 0) return 0;
-      return Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / span));
+    const label = () => {
+      toggle.textContent = paused ? 'Play video' : 'Pause video';
+      toggle.setAttribute('aria-pressed', String(paused));
+    };
+    const giveUp = () => {
+      video.remove();
+      toggle.hidden = true;
     };
 
-    function tick() {
-      raf = 0;
-      const diff = target - shown;
-      shown = Math.abs(diff) < 0.01 ? target : shown + diff * 0.15;
-      // Un salto a la vez: si el anterior no terminó, se espera al siguiente cuadro.
-      if (!video.seeking && Math.abs(video.currentTime - shown) > 0.02) video.currentTime = shown;
-      if (shown !== target || video.seeking) raf = requestAnimationFrame(tick);
-    }
-
-    function onScroll() {
-      target = progress() * end;
-      if (!raf) raf = requestAnimationFrame(tick);
-    }
-
+    video.addEventListener('playing', () => video.classList.add('playing'), { once: true });
+    video.addEventListener('error', giveUp, { once: true });
     video.addEventListener(
       'loadeddata',
       () => {
-        // Un poco antes del final, para no caer en un cuadro negro.
-        end = Math.max(0, video.duration - 0.05);
-        video.classList.add('ready');
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-        onScroll();
+        label();
+        toggle.hidden = false;
+        if (paused) {
+          // Pausado desde antes: se muestra el primer cuadro quieto, igual que la imagen fija.
+          video.classList.add('playing');
+          return;
+        }
+        // Reproducción automática bloqueada: se quita el video y queda la imagen fija.
+        video.play().catch(giveUp);
       },
       { once: true },
     );
-    // Si el video no carga, se quita y queda la imagen fija.
-    video.addEventListener('error', () => video.remove(), { once: true });
+
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      store.set(paused);
+      if (paused) video.pause();
+      else video.play().catch(giveUp);
+      label();
+    });
+
     box.appendChild(video);
   }
 

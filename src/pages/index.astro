@@ -61,8 +61,7 @@ import { SITE_NAME, TAGLINE, SUBLINE, REEL, PERSON_NAME } from '../config';
 <style>
   /* Portada a todo el ancho con el video detrás. El texto va siempre claro (--play-ink) sobre un velo oscuro
      (--hero-scrim), en los dos temas: 7.8:1 en el peor caso (scripts/check-contraste.mjs).
-     Sin la clase `motion` (sin JavaScript, "reducir movimiento" o ahorro de datos) es un bloque fijo con la imagen.
-     Con `motion` la sección mide 220svh y el bloque se queda pegado arriba (100svh) mientras el scroll mueve el video. */
+     El video va en bucle detrás (src/components/HeroVideo.astro); sin él queda la imagen fija. */
   .hero {
     --hero-h: 60svh;
     position: relative;
@@ -73,19 +72,6 @@ import { SITE_NAME, TAGLINE, SUBLINE, REEL, PERSON_NAME } from '../config';
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-  }
-  :global(html.motion) .hero {
-    height: 220svh;
-  }
-  :global(html.motion) .hero-stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    min-height: 0;
-  }
-  /* Al cargar, la cabecera (64 px, no fija) empuja el bloque hacia abajo: el texto deja ese espacio extra. */
-  :global(html.motion) .hero-text {
-    padding-bottom: var(--space-10);
   }
   .hero-stage::after {
     content: '';
